@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contact the JOOUST Campus Shuttle project team.">
+    <title>Contact Us | JOOUST Campus Shuttle</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-page="contact">
+
+    <header id="site-header"></header>
+
+    <main>
+
+        <section class="page-hero">
+            <div class="container">
+                <h1>Contact Us</h1>
+                <p>
+                    Have a question, suggestion or enquiry?
+                    Use the information below to reach the project team.
+                </p>
+            </div>
+        </section>
+
+        <section class="container section-padding">
+
+            <div class="section-heading">
+                <h2>Get in Touch</h2>
+                <p>We welcome feedback and suggestions about the system.</p>
+            </div>
+
+            <div class="contact-grid">
+
+                <div class="contact-information">
+
+                    <h2>Contact Information</h2>
+
+                    <div class="contact-item">
+                        <h3>Project</h3>
+                        <p>JOOUST Campus Shuttle Seat Reservation System</p>
+                    </div>
+
+                    <div class="contact-item">
+                        <h3>Institution</h3>
+                        <p>
+                            Jaramogi Oginga Odinga University of Science
+                            and Technology (JOOUST)
+                        </p>
+                    </div>
+
+                    <div class="contact-item">
+                        <h3>Project Group</h3>
+                        <p>Group 9</p>
+                    </div>
+
+                    <div class="contact-item">
+                        <h3>Support</h3>
+                        <p>
+                            For actual shuttle transport enquiries,
+                            contact the relevant university transport office.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="contact-form-container">
+
+                    <h2>Send an Enquiry</h2>
+
+                    <form id="contactForm" class="form-card">
+
+                        <div class="form-group">
+                            <label for="contactName">Full Name</label>
+                            <input
+                                type="text"
+                                id="contactName"
+                                name="name"
+                                placeholder="Enter your full name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactEmail">Email Address</label>
+                            <input
+                                type="email"
+                                id="contactEmail"
+                                name="email"
+                                placeholder="Enter your email address"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactSubject">Subject</label>
+                            <input
+                                type="text"
+                                id="contactSubject"
+                                name="subject"
+                                placeholder="Enter the subject"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactMessage">Message</label>
+                            <textarea
+                                id="contactMessage"
+                                name="message"
+                                rows="6"
+                                placeholder="Write your message here..."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Send Message
+                        </button>
+
+                        <p id="contactFeedback" aria-live="polite"></p>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <div class="notice">
+                <strong>Prototype notice:</strong>
+                This contact form is an interface demonstration.
+                It does not send messages to a university office or
+                project email until connected to a backend or email service.
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script src="js/app.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const contactForm = document.getElementById("contactForm");
+            const feedback = document.getElementById("contactFeedback");
+
+            if (contactForm && feedback) {
+                contactForm.addEventListener("submit", function (event) {
+                    event.preventDefault();
+
+                    if (!contactForm.checkValidity()) {
+                        contactForm.reportValidity();
+                        return;
+                    }
+
+                    feedback.textContent =
+                        "Thank you for your enquiry. This demonstration form is not connected to a message service yet.";
+
+                    feedback.className = "notice";
+                    contactForm.reset();
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
