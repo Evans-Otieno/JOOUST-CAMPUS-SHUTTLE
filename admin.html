@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JOOUST Campus Shuttle administration dashboard.">
+    <title>Administration | JOOUST Campus Shuttle</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-page="admin">
+
+    <header id="site-header"></header>
+
+    <main>
+
+        <section class="page-hero">
+            <div class="container">
+                <h1>Administration Dashboard</h1>
+                <p>
+                    Manage shuttle operations, routes, vehicles,
+                    schedules and passenger reservations.
+                </p>
+            </div>
+        </section>
+
+        <section class="container section-padding">
+
+            <div id="adminMessage" class="admin-message" hidden></div>
+
+            <!-- ADMIN LOGIN -->
+            <div id="adminLoginPanel" class="admin-login-panel">
+
+                <div class="section-heading">
+                    <h2>Administrator Login</h2>
+                    <p>Sign in to access the shuttle management dashboard.</p>
+                </div>
+
+                <form id="adminLoginForm" class="form-card">
+
+                    <div class="form-group">
+                        <label for="adminEmail">Administrator Email</label>
+                        <input
+                            type="email"
+                            id="adminEmail"
+                            name="email"
+                            placeholder="Enter administrator email"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adminPassword">Password</label>
+                        <input
+                            type="password"
+                            id="adminPassword"
+                            name="password"
+                            placeholder="Enter password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Sign In
+                    </button>
+
+                    <p class="notice">
+                        Demonstration login credentials:
+                        <strong>admin@jooust.ac.ke</strong>
+                        /
+                        <strong>Shuttle@2026</strong>
+                    </p>
+
+                    <p class="notice">
+                        This is a client-side academic demonstration.
+                        Do not use these credentials for a real service.
+                    </p>
+
+                </form>
+
+            </div>
+
+            <!-- ADMIN DASHBOARD -->
+            <div id="adminDashboard" hidden>
+
+                <div class="admin-dashboard-header">
+                    <div>
+                        <h2>Shuttle Management</h2>
+                        <p>Monitor and manage the reservation system.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="adminLogout"
+                        class="btn btn-danger"
+                    >
+                        Logout
+                    </button>
+                </div>
+
+                <!-- DASHBOARD STATISTICS -->
+                <div class="admin-stats-grid">
+
+                    <div class="stat-card">
+                        <h3>Total Routes</h3>
+                        <p id="totalRoutes">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Total Buses</h3>
+                        <p id="totalBuses">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Total Schedules</h3>
+                        <p id="totalSchedules">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Total Bookings</h3>
+                        <p id="totalBookings">0</p>
+                    </div>
+
+                </div>
+
+                <!-- ROUTE MANAGEMENT -->
+                <section class="admin-section">
+
+                    <h2>Route Management</h2>
+                    <p>Add and manage shuttle routes.</p>
+
+                    <form id="routeForm" class="form-card">
+
+                        <input type="hidden" name="id">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label>Origin</label>
+                                <input
+                                    type="text"
+                                    name="origin"
+                                    placeholder="Departure location"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Destination</label>
+                                <input
+                                    type="text"
+                                    name="destination"
+                                    placeholder="Destination"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Fare (KSh)</label>
+                                <input
+                                    type="number"
+                                    name="fare"
+                                    min="0"
+                                    step="1"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Journey Duration</label>
+                                <input
+                                    type="text"
+                                    name="duration"
+                                    placeholder="Example: 30 minutes"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea
+                                name="description"
+                                rows="3"
+                                placeholder="Describe the route"
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Save Route
+                        </button>
+
+                    </form>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Route ID</th>
+                                    <th>Origin</th>
+                                    <th>Destination</th>
+                                    <th>Fare</th>
+                                    <th>Duration</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="routesTableBody">
+                                <tr>
+                                    <td colspan="6">Loading routes...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <!-- BUS MANAGEMENT -->
+                <section class="admin-section">
+
+                    <h2>Vehicle Management</h2>
+                    <p>Register and manage shuttle vehicles.</p>
+
+                    <form id="busForm" class="form-card">
+
+                        <input type="hidden" name="id">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label>Vehicle Name</label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    placeholder="Example: JOOUST Shuttle 01"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Registration Number</label>
+                                <input
+                                    type="text"
+                                    name="registration"
+                                    placeholder="Vehicle registration"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Seat Capacity</label>
+                                <input
+                                    type="number"
+                                    name="capacity"
+                                    min="1"
+                                    max="100"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Save Vehicle
+                        </button>
+
+                    </form>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bus ID</th>
+                                    <th>Vehicle</th>
+                                    <th>Registration</th>
+                                    <th>Capacity</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="busesTableBody">
+                                <tr>
+                                    <td colspan="5">Loading vehicles...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <!-- SCHEDULE MANAGEMENT -->
+                <section class="admin-section">
+
+                    <h2>Schedule Management</h2>
+                    <p>Create and manage shuttle departure schedules.</p>
+
+                    <form id="scheduleForm" class="form-card">
+
+                        <input type="hidden" name="id">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="scheduleRoute">Route</label>
+                                <select
+                                    id="scheduleRoute"
+                                    name="routeId"
+                                    required
+                                >
+                                    <option value="">Select route</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="scheduleBus">Vehicle</label>
+                                <select
+                                    id="scheduleBus"
+                                    name="busId"
+                                    required
+                                >
+                                    <option value="">Select vehicle</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Travel Date</label>
+                                <input
+                                    type="date"
+                                    name="date"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Departure Time</label>
+                                <input
+                                    type="time"
+                                    name="departureTime"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Arrival Time</label>
+                                <input
+                                    type="time"
+                                    name="arrivalTime"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>Schedule Status</label>
+                                <select name="status" required>
+                                    <option value="Active">Active</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Save Schedule
+                        </button>
+
+                    </form>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Schedule ID</th>
+                                    <th>Route</th>
+                                    <th>Bus</th>
+                                    <th>Date</th>
+                                    <th>Departure</th>
+                                    <th>Arrival</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="schedulesTableBody">
+                                <tr>
+                                    <td colspan="7">Loading schedules...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <!-- BOOKING MANAGEMENT -->
+                <section class="admin-section">
+
+                    <h2>Passenger Reservations</h2>
+                    <p>View and manage passenger bookings.</p>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Passenger</th>
+                                    <th>Phone</th>
+                                    <th>Seats</th>
+                                    <th>Total Fare</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="bookingsTableBody">
+                                <tr>
+                                    <td colspan="7">Loading bookings...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script src="js/app.js"></script>
+    <script src="js/admin.js"></script>
+
+</body>
+</html>
