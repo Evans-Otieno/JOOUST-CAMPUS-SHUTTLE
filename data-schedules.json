@@ -1,0 +1,102 @@
+[
+  {
+    "id": "SCH001",
+    "routeId": "ROUTE001",
+    "busId": "BUS001",
+    "date": "2026-12-14",
+    "departureTime": "07:00",
+    "arrivalTime": "07:15",
+    "availableSeats": 30,
+    "status": "Scheduled"
+  },
+  {
+    "id": "SCH002",
+    "routeId": "ROUTE001",
+    "busId": "BUS002",
+    "date": "2026-12-14",
+    "departureTime": "09:00",
+    "arrivalTime": "09:15",
+    "availableSeats": 25,
+    "status": "Scheduled"
+  },
+  {
+    "id": "SCH003",
+    "routeId": "ROUTE008",
+    "busId": "BUS001",
+    "date": "2026-12-14",
+    "departureTime": "17:00",
+    "arrivalTime": "17:15",
+    "availableSeats": 30,
+    "status": "Scheduled"
+  },
+  {
+    "id": "SCH004",
+    "routeId": "ROUTE002",
+    "busId": "BUS003",
+    "date": "2026-12-14",
+    "departureTime": "06:00",
+    "arrivalTime": "07:30",
+    "availableSeats": 33,
+    "status": "Scheduled"
+  },
+  {
+    "id": "SCH005",
+    "routeId": "ROUTE002",
+    "busId": "BUS003",
+    "date": "2026-12-14",
+    "departureTime": "14:00",
+    "arrivalTime": "15:30",
+    "availableSeats": 33,
+    "status": "Scheduled"
+  },
+  {
+    "id": "SCH006",
+    "routeId": "ROUTE003",
+    "busId": "BUS004",
+    "date": "2026-12-14",
+    "departureTime": "08:00",
+    "arrivalTime": "08:45",
+    "availableSeats": 14,
+    "status": "Scheduled"
+  },
+  {
+    "id": "SCH007",
+    "routeId": "ROUTE004",
+    "busId": "BUS002",
+    "date": "2026-12-14",
+    "departureTime": "10:00",
+    "arrivalTime": "10:35",
+    "availableSeats": 25,
+    "status": "Scheduled"
+  },
+  {
+    "id": "SCH008",
+    "routeId": "ROUTE005",
+    "busId": "BUS003",
+    "date": "2026-12-14",
+    "departureTime": "12:00",
+    "arrivalTime": "13:15",
+    "availableSeats": 33,
+    "status": "Scheduled"
+  },
+  {
+    "id": "SCH009",
+    "routeId": "ROUTE006",
+    "busId": "BUS004",
+    "date": "2026-12-14",
+    "departureTime": "15:00",
+    "arrivalTime": "15:35",
+    "availableSeats": 14,
+    "status": "Scheduled"
+  },
+  {
+    "id": "SCH010",
+    "routeId": "ROUTE007",
+    "busId": "BUS002",
+    "date": "2026-12-14",
+    "departureTime": "16:00",
+    "arrivalTime": "16:25",
+    "availableSeats": 25,
+    "status": "Scheduled"
+  }
+]
