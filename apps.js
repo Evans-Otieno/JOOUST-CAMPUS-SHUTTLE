@@ -1,643 +1,543 @@
-"use strict";
+/* =========================================================
+   JOOUST CAMPUS SHUTTLE RESERVATION SYSTEM
+   GROUP 9 - MAIN APPLICATION CONTROLLER
+   FILE: js/app.js
+   ========================================================= */
 
-/* =========================================
-   JOOUST CAMPUS SHUTTLE
-   MAIN APPLICATION ENGINE
-========================================= */
+(function () {
+    "use strict";
 
-const Shuttle = (() => {
-
-    /* =====================================
+    /* -----------------------------------------------------
        1. APPLICATION CONFIGURATION
-    ===================================== */
+    ----------------------------------------------------- */
 
     const CONFIG = {
         name: "JOOUST Campus Shuttle",
-        version: "1.0.0",
-
-        storage: {
+        storageKeys: {
             routes: "jcs_routes",
             buses: "jcs_buses",
             schedules: "jcs_schedules",
             bookings: "jcs_bookings",
-            adminSession: "jcs_admin_session"
+            admin: "jcs_admin_session"
         },
-
         dataFiles: {
             routes: "data/routes.json",
             buses: "data/buses.json",
             schedules: "data/schedules.json"
         },
-
         admin: {
             email: "admin@jooust.ac.ke",
             password: "Shuttle@2026"
         }
     };
 
+    const cache = {
+        routes: null,
+        buses: null,
+        schedules: null
+    };
 
-    /* =====================================
+    /* -----------------------------------------------------
        2. LOCAL STORAGE FUNCTIONS
-    ===================================== */
+    ----------------------------------------------------- */
 
-    function getStorage(key, fallback = []) {
-
+    function getStorage(key, fallback = null) {
         try {
+            const value = localStorage.getItem(key);
 
-            const stored = localStorage.getItem(key);
-
-            if (stored === null) {
+            if (value === null) {
                 return fallback;
             }
 
-            return JSON.parse(stored);
+            return JSON.parse(value);
 
         } catch (error) {
-
             console.error("Storage reading error:", error);
-
             return fallback;
         }
     }
 
-
     function setStorage(key, value) {
-
         try {
-
-            localStorage.setItem(
-                key,
-                JSON.stringify(value)
-            );
-
+            localStorage.setItem(key, JSON.stringify(value));
             return true;
 
         } catch (error) {
-
             console.error("Storage saving error:", error);
-
-            alert(
-                "Unable to save data. Your browser storage may be full or unavailable."
-            );
-
             return false;
         }
     }
 
-
     function removeStorage(key) {
-
-        localStorage.removeItem(key);
-    }
-
-
-    /* =====================================
-       3. FETCH JSON DATA
-    ===================================== */
-
-    async function fetchJSON(file) {
-
         try {
-
-            const response = await fetch(file);
-
-            if (!response.ok) {
-                throw new Error(
-                    `Unable to load ${file}: ${response.status}`
-                );
-            }
-
-            return await response.json();
+            localStorage.removeItem(key);
+            return true;
 
         } catch (error) {
-
-            console.error(error);
-
-            throw error;
+            console.error("Storage removal error:", error);
+            return false;
         }
     }
 
+    /* -----------------------------------------------------
+       3. JSON DATA LOADING
+    ----------------------------------------------------- */
 
-    async function loadCollection(name) {
+    async function fetchJSON(path) {
+        const response = await fetch(path, {
+            cache: "no-cache"
+        });
 
-        const key = CONFIG.storage[name];
-
-        const stored = localStorage.getItem(key);
-
-        if (stored !== null) {
-
-            try {
-                return JSON.parse(stored);
-            } catch (error) {
-                console.error("Invalid saved collection:", error);
-            }
+        if (!response.ok) {
+            throw new Error(
+                "Unable to load " + path + ". HTTP status: " +
+                response.status
+            );
         }
 
-        const file = CONFIG.dataFiles[name];
+        return await response.json();
+    }
 
-        if (!file) {
+    async function loadCollection(name) {
+        if (!CONFIG.dataFiles[name]) {
             throw new Error("Unknown data collection: " + name);
         }
 
-        const data = await fetchJSON(file);
+        const savedData = getStorage(
+            CONFIG.storageKeys[name],
+            null
+        );
 
-        if (!Array.isArray(data)) {
-            throw new Error("Invalid JSON data format: " + name);
+        if (Array.isArray(savedData)) {
+            cache[name] = savedData;
+            return savedData;
         }
 
-        return data;
+        if (Array.isArray(cache[name])) {
+            return cache[name];
+        }
+
+        try {
+            const data = await fetchJSON(CONFIG.dataFiles[name]);
+
+            if (!Array.isArray(data)) {
+                throw new Error(
+                    "The " + name + " JSON file must contain an array."
+                );
+            }
+
+            cache[name] = data;
+            return data;
+
+        } catch (error) {
+            console.error("Data loading failed:", error);
+
+            throw new Error(
+                "Could not load " + name +
+                ". Check the JSON file and project paths."
+            );
+        }
     }
 
-
     async function loadAllData() {
+        const names = ["routes", "buses", "schedules"];
 
-        const [routes, buses, schedules] = await Promise.all([
-            loadCollection("routes"),
-            loadCollection("buses"),
-            loadCollection("schedules")
-        ]);
+        const results = await Promise.all(
+            names.map(function (name) {
+                return loadCollection(name);
+            })
+        );
 
         return {
-            routes,
-            buses,
-            schedules,
-            bookings: getBookings()
+            routes: results[0],
+            buses: results[1],
+            schedules: results[2]
         };
     }
 
-
-    /* =====================================
-       4. COLLECTION MANAGEMENT
-    ===================================== */
-
-    function saveCollection(name, records) {
-
-        const key = CONFIG.storage[name];
-
-        if (!key) {
-            throw new Error("Unknown collection: " + name);
-        }
-
-        if (!Array.isArray(records)) {
-            throw new Error("Collection must be an array.");
-        }
-
-        return setStorage(key, records);
+    function getCollection(name) {
+        return loadCollection(name);
     }
 
+    function saveCollection(name, data) {
+        if (!CONFIG.dataFiles[name]) {
+            console.error("Unknown collection:", name);
+            return false;
+        }
 
-    async function getCollection(name) {
+        if (!Array.isArray(data)) {
+            console.error("Collection data must be an array.");
+            return false;
+        }
 
-        return await loadCollection(name);
-    }
+        cache[name] = data;
 
-
-    /* =====================================
-       5. BOOKING MANAGEMENT
-    ===================================== */
-
-    function getBookings() {
-
-        return getStorage(
-            CONFIG.storage.bookings,
-            []
+        return setStorage(
+            CONFIG.storageKeys[name],
+            data
         );
     }
 
+    /* -----------------------------------------------------
+       4. BOOKING STORAGE
+    ----------------------------------------------------- */
+
+    function getBookings() {
+        const bookings = getStorage(
+            CONFIG.storageKeys.bookings,
+            []
+        );
+
+        return Array.isArray(bookings) ? bookings : [];
+    }
 
     function saveBookings(bookings) {
+        if (!Array.isArray(bookings)) {
+            return false;
+        }
 
         return setStorage(
-            CONFIG.storage.bookings,
+            CONFIG.storageKeys.bookings,
             bookings
         );
     }
 
-
     function findBooking(reference) {
+        if (!reference) {
+            return null;
+        }
 
-        return getBookings().find(booking =>
-            booking.reference.toUpperCase() ===
-            reference.trim().toUpperCase()
-        ) || null;
+        const normalReference = String(reference)
+            .trim()
+            .toUpperCase();
+
+        return getBookings().find(function (booking) {
+            return String(booking.reference || "")
+                .toUpperCase() === normalReference;
+        }) || null;
     }
 
-
     function generateReference() {
-
         const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
         let code = "";
+        let attempts = 0;
 
-        for (let i = 0; i < 7; i++) {
+        do {
+            code = "";
 
-            const index = Math.floor(
-                Math.random() * characters.length
-            );
+            for (let i = 0; i < 7; i++) {
+                code += characters.charAt(
+                    Math.floor(Math.random() * characters.length)
+                );
+            }
 
-            code += characters[index];
-        }
+            attempts++;
 
-        const reference = "JCS-" + code;
+        } while (
+            findBooking("JCS-" + code) &&
+            attempts < 20
+        );
 
-        if (findBooking(reference)) {
-            return generateReference();
-        }
-
-        return reference;
+        return "JCS-" + code;
     }
 
-
-    function createBooking(details) {
+    function createBooking(bookingData) {
+        if (!bookingData || typeof bookingData !== "object") {
+            throw new Error("Invalid booking information.");
+        }
 
         const bookings = getBookings();
 
-        const booking = {
-
-            id: crypto.randomUUID
-                ? crypto.randomUUID()
-                : "BOOK-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
-
+        const newBooking = {
+            ...bookingData,
             reference: generateReference(),
-
-            passengerName: details.passengerName,
-
-            passengerEmail: details.passengerEmail.toLowerCase(),
-
-            passengerPhone: details.passengerPhone,
-
-            passengerId: details.passengerId || "",
-
-            origin: details.origin,
-
-            destination: details.destination,
-
-            travelDate: details.travelDate,
-
-            tripId: details.tripId,
-
-            busId: details.busId,
-
-            seatNumber: details.seatNumber,
-
-            fare: Number(details.fare),
-
             status: "Confirmed",
-
-            createdAt: new Date().toISOString()
-
+            bookingDate: new Date().toISOString()
         };
 
-        bookings.push(booking);
+        bookings.push(newBooking);
 
-        const saved = saveBookings(bookings);
-
-        if (!saved) {
-            throw new Error("Booking could not be saved.");
+        if (!saveBookings(bookings)) {
+            throw new Error("Could not save the reservation.");
         }
 
-        return booking;
+        return newBooking;
     }
 
-
-    function cancelBooking(reference, email) {
-
+    function cancelBooking(reference) {
         const bookings = getBookings();
 
-        const index = bookings.findIndex(booking =>
-
-            booking.reference.toUpperCase() ===
-            reference.trim().toUpperCase() &&
-
-            booking.passengerEmail.toLowerCase() ===
-            email.trim().toLowerCase()
-
-        );
+        const index = bookings.findIndex(function (booking) {
+            return String(booking.reference || "")
+                .toUpperCase() === String(reference || "")
+                .trim()
+                .toUpperCase();
+        });
 
         if (index === -1) {
-
-            return {
-                success: false,
-                message: "Reservation not found."
-            };
-        }
-
-        if (bookings[index].status === "Cancelled") {
-
-            return {
-                success: false,
-                message: "This reservation has already been cancelled."
-            };
-        }
-
-        bookings[index].status = "Cancelled";
-
-        bookings[index].cancelledAt = new Date().toISOString();
-
-        const saved = saveBookings(bookings);
-
-        return {
-            success: saved,
-            message: saved
-                ? "Reservation cancelled successfully."
-                : "Unable to save cancellation."
-        };
-    }
-
-
-    function isSeatAvailable(tripId, date, seatNumber) {
-
-        const bookings = getBookings();
-
-        return !bookings.some(booking =>
-
-            booking.tripId === tripId &&
-
-            booking.travelDate === date &&
-
-            String(booking.seatNumber) === String(seatNumber) &&
-
-            booking.status === "Confirmed"
-
-        );
-    }
-
-
-    function getOccupiedSeats(tripId, date) {
-
-        return getBookings()
-
-            .filter(booking =>
-
-                booking.tripId === tripId &&
-
-                booking.travelDate === date &&
-
-                booking.status === "Confirmed"
-
-            )
-
-            .map(booking => String(booking.seatNumber));
-    }
-
-
-    /* =====================================
-       6. ROUTE UTILITIES
-    ===================================== */
-
-    function findRoute(routes, origin, destination) {
-
-        return routes.find(route =>
-
-            route.origin === origin &&
-
-            route.destination === destination
-
-        ) || routes.find(route =>
-
-            route.origin === destination &&
-
-            route.destination === origin
-
-        ) || null;
-    }
-
-
-    function formatCurrency(amount) {
-
-        return new Intl.NumberFormat("en-KE", {
-
-            style: "currency",
-
-            currency: "KES",
-
-            maximumFractionDigits: 0
-
-        }).format(Number(amount) || 0);
-    }
-
-
-    /* =====================================
-       7. DATE UTILITIES
-    ===================================== */
-
-    function today() {
-
-        const now = new Date();
-
-        const year = now.getFullYear();
-
-        const month = String(
-            now.getMonth() + 1
-        ).padStart(2, "0");
-
-        const day = String(
-            now.getDate()
-        ).padStart(2, "0");
-
-        return `${year}-${month}-${day}`;
-    }
-
-
-    function isValidDate(date) {
-
-        if (!date) {
             return false;
         }
 
-        return date >= today();
-    }
-
-
-    function formatDate(date) {
-
-        if (!date) {
-            return "Not specified";
+        if (bookings[index].status === "Cancelled") {
+            return false;
         }
 
-        return new Date(
-            date + "T00:00:00"
-        ).toLocaleDateString("en-KE", {
+        bookings[index].status = "Cancelled";
+        bookings[index].cancelledAt = new Date().toISOString();
 
-            weekday: "short",
+        return saveBookings(bookings);
+    }
 
-            year: "numeric",
+    /* -----------------------------------------------------
+       5. SEAT AVAILABILITY
+    ----------------------------------------------------- */
 
-            month: "long",
+    function getOccupiedSeats(scheduleId) {
+        const occupied = [];
 
-            day: "numeric"
+        getBookings().forEach(function (booking) {
+            if (
+                String(booking.scheduleId) === String(scheduleId) &&
+                booking.status !== "Cancelled"
+            ) {
+                const seats = Array.isArray(booking.seats)
+                    ? booking.seats
+                    : [];
 
+                seats.forEach(function (seat) {
+                    if (!occupied.includes(seat)) {
+                        occupied.push(seat);
+                    }
+                });
+            }
+        });
+
+        return occupied;
+    }
+
+    function isSeatAvailable(scheduleId, seat) {
+        return !getOccupiedSeats(scheduleId).some(function (occupiedSeat) {
+            return String(occupiedSeat) === String(seat);
         });
     }
 
+    /* -----------------------------------------------------
+       6. ROUTE HELPERS
+    ----------------------------------------------------- */
 
-    /* =====================================
-       8. SAFE HTML OUTPUT
-    ===================================== */
+    function findRoute(routes, origin, destination) {
+        if (!Array.isArray(routes)) {
+            return null;
+        }
 
-    function escapeHTML(value) {
+        const normalOrigin = String(origin || "")
+            .trim()
+            .toLowerCase();
 
-        return String(value ?? "").replace(
-            /[&<>"']/g,
-            character => ({
+        const normalDestination = String(destination || "")
+            .trim()
+            .toLowerCase();
 
-                "&": "&amp;",
+        return routes.find(function (route) {
+            return (
+                String(route.origin || "").trim().toLowerCase() === normalOrigin &&
+                String(route.destination || "").trim().toLowerCase() === normalDestination
+            );
+        }) || null;
+    }
 
-                "<": "&lt;",
+    function findById(collection, id) {
+        if (!Array.isArray(collection)) {
+            return null;
+        }
 
-                ">": "&gt;",
+        return collection.find(function (item) {
+            return String(item.id) === String(id);
+        }) || null;
+    }
 
-                '"': "&quot;",
+    /* -----------------------------------------------------
+       7. DATE AND CURRENCY HELPERS
+    ----------------------------------------------------- */
 
-                "'": "&#039;"
+    function today() {
+        const date = new Date();
 
-            })[character]
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return year + "-" + month + "-" + day;
+    }
+
+    function isValidDate(value) {
+        if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            return false;
+        }
+
+        const selected = new Date(value + "T00:00:00");
+        const current = new Date(today() + "T00:00:00");
+
+        return (
+            !Number.isNaN(selected.getTime()) &&
+            selected >= current
         );
     }
 
+    function formatDate(value) {
+        if (!value) {
+            return "Not specified";
+        }
 
-    /* =====================================
-       9. HEADER COMPONENT
-    ===================================== */
+        const date = new Date(value + "T00:00:00");
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleDateString("en-KE", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    function formatCurrency(amount) {
+        const value = Number(amount) || 0;
+
+        return "KSh " + value.toLocaleString("en-KE", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
+    }
+
+    /* -----------------------------------------------------
+       8. HTML SAFETY HELPER
+    ----------------------------------------------------- */
+
+    function escapeHTML(value) {
+        return String(value == null ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    /* -----------------------------------------------------
+       9. SHARED WEBSITE NAVIGATION
+    ----------------------------------------------------- */
 
     function renderHeader() {
-
         const header = document.getElementById("site-header");
 
         if (!header) {
             return;
         }
 
-        const currentPage = document.body.dataset.page || "home";
+        const currentPage = window.location.pathname
+            .split("/")
+            .pop() || "index.html";
 
         const links = [
-
-            ["home", "index.html", "Home"],
-
-            ["routes", "routes.html", "Routes"],
-
-            ["schedule", "schedule.html", "Schedules"],
-
-            ["booking", "booking.html", "Book a Seat"],
-
-            ["reservations", "reservations.html", "My Reservations"],
-
-            ["about", "about.html", "About"],
-
-            ["contact", "contact.html", "Contact"]
-
+            { name: "Home", url: "index.html" },
+            { name: "Routes", url: "routes.html" },
+            { name: "Schedule", url: "schedule.html" },
+            { name: "Book Seat", url: "booking.html" },
+            { name: "My Reservations", url: "reservations.html" },
+            { name: "About", url: "about.html" },
+            { name: "Contact", url: "contact.html" }
         ];
 
-        header.innerHTML = `
+        const navigation = links.map(function (link) {
+            const active = currentPage === link.url
+                ? "active"
+                : "";
 
+            return `
+                <a href="${link.url}" class="${active}">
+                    ${link.name}
+                </a>
+            `;
+        }).join("");
+
+        header.innerHTML = `
             <div class="main-header">
 
-                <a href="index.html" class="brand">
+                <a href="index.html" class="brand"
+                   aria-label="JOOUST Campus Shuttle home">
 
-                    <div class="brand-icon">🚌</div>
+                    <span class="brand-mark">JCS</span>
 
-                    <div class="brand-text">
-
-                        <h2>JOOUST</h2>
-
-                        <span>Campus Shuttle</span>
-
-                    </div>
+                    <span>
+                        JOOUST<br>
+                        <small>Campus Shuttle</small>
+                    </span>
 
                 </a>
 
-
-                <button class="menu-toggle"
-                        id="menuToggle"
-                        aria-label="Toggle navigation"
-                        aria-expanded="false">
-
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    id="menu-toggle"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false"
+                >
                     ☰
-
                 </button>
 
-
-                <nav class="navbar" id="navbar">
-
-                    ${links.map(link => `
-
-                        <a href="${link[1]}"
-                           class="${currentPage === link[0] ? "active" : ""}">
-
-                            ${link[2]}
-
-                        </a>
-
-                    `).join("")}
-
+                <nav class="navbar" id="main-navbar">
+                    ${navigation}
+                    <a href="admin.html"
+                       class="admin-link ${currentPage === "admin.html" ? "active" : ""}">
+                        Admin
+                    </a>
                 </nav>
 
-
-                <a href="admin.html" class="admin-link">
-
-                    Administration
-
-                </a>
-
             </div>
-
         `;
 
         setupMobileMenu();
     }
 
-
-    /* =====================================
+    /* -----------------------------------------------------
        10. MOBILE NAVIGATION
-    ===================================== */
+    ----------------------------------------------------- */
 
     function setupMobileMenu() {
+        const toggle = document.getElementById("menu-toggle");
+        const navbar = document.getElementById("main-navbar");
 
-        const button = document.getElementById("menuToggle");
-
-        const navbar = document.getElementById("navbar");
-
-        if (!button || !navbar) {
+        if (!toggle || !navbar) {
             return;
         }
 
-        button.addEventListener("click", () => {
+        toggle.addEventListener("click", function () {
+            const isOpen = navbar.classList.toggle("active");
 
-            const isOpen = navbar.classList.toggle("open");
-
-            button.setAttribute(
+            toggle.setAttribute(
                 "aria-expanded",
                 String(isOpen)
             );
 
-            button.textContent = isOpen ? "✕" : "☰";
-
+            toggle.textContent = isOpen ? "✕" : "☰";
         });
 
-
-        navbar.querySelectorAll("a").forEach(link => {
-
-            link.addEventListener("click", () => {
-
-                navbar.classList.remove("open");
-
-                button.setAttribute("aria-expanded", "false");
-
-                button.textContent = "☰";
-
+        navbar.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                navbar.classList.remove("active");
+                toggle.setAttribute("aria-expanded", "false");
+                toggle.textContent = "☰";
             });
-
         });
-
     }
 
-
-    /* =====================================
-       11. FOOTER COMPONENT
-    ===================================== */
+    /* -----------------------------------------------------
+       11. SHARED FOOTER
+    ----------------------------------------------------- */
 
     function renderFooter() {
-
         const footer = document.getElementById("site-footer");
 
         if (!footer) {
@@ -645,185 +545,147 @@ const Shuttle = (() => {
         }
 
         footer.innerHTML = `
+            <div class="site-footer">
 
-            <footer class="main-footer">
+                <div class="footer-container">
 
-                <div class="footer-grid">
-
-                    <div class="footer-brand">
-
-                        <h2>JOOUST Campus Shuttle</h2>
-
+                    <div class="footer-column">
+                        <h3>JOOUST Campus Shuttle</h3>
                         <p>
-
-                            A digital platform for exploring
-                            shuttle routes, checking schedules
-                            and managing seat reservations.
-
+                            Group 9 academic prototype demonstrating
+                            digital shuttle route discovery,
+                            seat reservation and transport management.
                         </p>
-
                     </div>
 
-
-                    <div class="footer-links">
-
+                    <div class="footer-column">
                         <h3>Quick Links</h3>
-
                         <a href="index.html">Home</a>
-
-                        <a href="routes.html">Routes</a>
-
-                        <a href="schedule.html">Schedules</a>
-
+                        <a href="routes.html">Explore Routes</a>
+                        <a href="schedule.html">Shuttle Schedule</a>
                         <a href="booking.html">Book a Seat</a>
-
                     </div>
 
-
-                    <div class="footer-links">
-
-                        <h3>Information</h3>
-
-                        <a href="about.html">About</a>
-
-                        <a href="contact.html">Contact</a>
-
+                    <div class="footer-column">
+                        <h3>More Information</h3>
                         <a href="reservations.html">My Reservations</a>
-
+                        <a href="about.html">About the Project</a>
+                        <a href="contact.html">Contact</a>
                         <a href="admin.html">Administration</a>
-
                     </div>
 
                 </div>
-
 
                 <div class="footer-bottom">
-
                     <p>
-
-                        © ${new Date().getFullYear()}
-                        JOOUST Campus Shuttle. Group 9 Project.
-
+                        &copy; ${new Date().getFullYear()}
+                        JOOUST Campus Shuttle | Group 9
                     </p>
-
-                    <span>Travel Smart. Ride with JOOUST.</span>
-
+                    <p>
+                        Academic prototype - not an official
+                        university transport booking service.
+                    </p>
                 </div>
 
-            </footer>
-
+            </div>
         `;
     }
 
-
-    /* =====================================
+    /* -----------------------------------------------------
        12. DATE INPUT INITIALIZATION
-    ===================================== */
+    ----------------------------------------------------- */
 
     function initializeDates() {
-
-        document.querySelectorAll('input[type="date"]').forEach(input => {
-
-            input.min = today();
-
-        });
-
+        document.querySelectorAll('input[type="date"]').forEach(
+            function (input) {
+                input.min = today();
+            }
+        );
     }
 
-
-    /* =====================================
+    /* -----------------------------------------------------
        13. APPLICATION INITIALIZATION
-    ===================================== */
+    ----------------------------------------------------- */
 
-    function initialize() {
-
+    async function initialize() {
         renderHeader();
-
         renderFooter();
-
         initializeDates();
 
-        console.info(
-            CONFIG.name + " version " + CONFIG.version + " initialized."
-        );
+        try {
+            await loadAllData();
+            document.dispatchEvent(
+                new CustomEvent("shuttle:data-ready")
+            );
 
+        } catch (error) {
+            console.error("Application initialization error:", error);
+
+            document.dispatchEvent(
+                new CustomEvent("shuttle:data-error", {
+                    detail: {
+                        message: error.message
+                    }
+                })
+            );
+        }
     }
 
+    /* -----------------------------------------------------
+       14. PUBLIC APPLICATION API
+    ----------------------------------------------------- */
 
-    /* =====================================
-       14. PUBLIC APPLICATION INTERFACE
-    ===================================== */
+    window.Shuttle = {
+        CONFIG: CONFIG,
 
-    return {
+        getStorage: getStorage,
+        setStorage: setStorage,
+        removeStorage: removeStorage,
 
-        CONFIG,
+        fetchJSON: fetchJSON,
+        loadCollection: loadCollection,
+        loadAllData: loadAllData,
+        getCollection: getCollection,
+        saveCollection: saveCollection,
 
-        getStorage,
+        getBookings: getBookings,
+        saveBookings: saveBookings,
+        findBooking: findBooking,
+        generateReference: generateReference,
+        createBooking: createBooking,
+        cancelBooking: cancelBooking,
 
-        setStorage,
+        isSeatAvailable: isSeatAvailable,
+        getOccupiedSeats: getOccupiedSeats,
 
-        removeStorage,
+        findRoute: findRoute,
+        findById: findById,
 
-        fetchJSON,
+        today: today,
+        isValidDate: isValidDate,
+        formatDate: formatDate,
+        formatCurrency: formatCurrency,
 
-        loadCollection,
+        escapeHTML: escapeHTML,
 
-        loadAllData,
-
-        getCollection,
-
-        saveCollection,
-
-        getBookings,
-
-        saveBookings,
-
-        findBooking,
-
-        generateReference,
-
-        createBooking,
-
-        cancelBooking,
-
-        isSeatAvailable,
-
-        getOccupiedSeats,
-
-        findRoute,
-
-        formatCurrency,
-
-        today,
-
-        isValidDate,
-
-        formatDate,
-
-        escapeHTML,
-
-        initialize
-
+        renderHeader: renderHeader,
+        renderFooter: renderFooter,
+        setupMobileMenu: setupMobileMenu,
+        initializeDates: initializeDates,
+        initialize: initialize
     };
 
+    /* -----------------------------------------------------
+       15. START APPLICATION
+    ----------------------------------------------------- */
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initialize
+        );
+    } else {
+        initialize();
+    }
+
 })();
-
-
-/* =========================================
-   15. START APPLICATION
-========================================= */
-
-window.Shuttle = Shuttle;
-
-if (document.readyState === "loading") {
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        Shuttle.initialize
-    );
-
-} else {
-
-    Shuttle.initialize();
-
-}
