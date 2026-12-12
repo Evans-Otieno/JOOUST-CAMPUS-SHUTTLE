@@ -1,247 +1,187 @@
-"use strict";
-
-document.addEventListener("DOMContentLoaded", function () {
-    const Shuttle = window.Shuttle;
-
-    if (!Shuttle) {
-        console.error("Shuttle application has not been initialized.");
-        return;
-    }
-
-    const searchForm = document.getElementById("reservationSearchForm");
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("reservationSearchForm");
     const referenceInput = document.getElementById("bookingReference");
     const resultContainer = document.getElementById("reservation-result");
 
-    if (!searchForm || !referenceInput || !resultContainer) {
-        console.error("Reservation page elements were not found.");
+    if (!form || !referenceInput || !resultContainer) {
+        console.error("Reservation page elements are missing.");
         return;
     }
 
-    function safe(value) {
-        return Shuttle.escapeHTML(
-            value === undefined || value === null
-                ? ""
-                : String(value)
-        );
+    let currentReference = "";
+
+    function escape(value) {
+        return Shuttle.escapeHTML(String(value ?? ""));
     }
 
-    function getReference(booking) {
-        return booking.reference ||
-            booking.bookingReference ||
-            booking.id ||
-            "";
+    async function getRoute(routeId) {
+        const routes = await Shuttle.getCollection("routes");
+        return routes.find(route => String(route.id) === String(routeId));
     }
 
-    function getPassengerName(booking) {
-        return booking.passengerName ||
-            booking.customerName ||
-            booking.name ||
-            "Not provided";
-    }
-
-    function getSeats(booking) {
-        if (Array.isArray(booking.seats)) {
-            return booking.seats.join(", ");
-        }
-
-        return booking.seatNumber || "Not specified";
-    }
-
-    function getRouteDetails(booking) {
-        const routes = Shuttle.getCollection("routes");
-
-        if (!Array.isArray(routes)) {
-            return null;
-        }
-
-        return routes.find(function (route) {
-            return String(route.id) === String(booking.routeId);
-        });
-    }
-
-    function renderReservation(booking) {
-        const route = getRouteDetails(booking);
-
-        const origin = route
-            ? route.origin
-            : booking.origin || "Not available";
-
-        const destination = route
-            ? route.destination
-            : booking.destination || "Not available";
-
-        const status = booking.status || "Confirmed";
-
-        const total = Number(
-            booking.totalFare !== undefined
-                ? booking.totalFare
-                : booking.totalAmount || 0
-        );
-
-        const reference = getReference(booking);
-
+    function showMessage(message, type = "info") {
         resultContainer.innerHTML = `
-            <article class="reservation-card">
-                <div class="reservation-header">
-                    <div>
-                        <span class="route-label">BOOKING REFERENCE</span>
-                        <h2>${safe(reference)}</h2>
-                    </div>
-
-                    <span class="reservation-status">
-                        ${safe(status)}
-                    </span>
-                </div>
-
-                <div class="reservation-details">
-                    <h3>Passenger Information</h3>
-
-                    <p>
-                        <strong>Passenger:</strong>
-                        ${safe(getPassengerName(booking))}
-                    </p>
-
-                    <p>
-                        <strong>Email:</strong>
-                        ${safe(booking.passengerEmail || "Not provided")}
-                    </p>
-
-                    <p>
-                        <strong>Phone:</strong>
-                        ${safe(booking.passengerPhone || "Not provided")}
-                    </p>
-
-                    <h3>Journey Information</h3>
-
-                    <p>
-                        <strong>From:</strong>
-                        ${safe(origin)}
-                    </p>
-
-                    <p>
-                        <strong>To:</strong>
-                        ${safe(destination)}
-                    </p>
-
-                    <p>
-                        <strong>Travel date:</strong>
-                        ${safe(booking.travelDate || booking.date || "Not specified")}
-                    </p>
-
-                    <p>
-                        <strong>Departure:</strong>
-                        ${safe(booking.departureTime || "Not specified")}
-                    </p>
-
-                    <p>
-                        <strong>Seats:</strong>
-                        ${safe(getSeats(booking))}
-                    </p>
-
-                    <p>
-                        <strong>Passengers:</strong>
-                        ${safe(booking.numberOfPassengers || booking.seats?.length || 1)}
-                    </p>
-
-                    <p>
-                        <strong>Total fare:</strong>
-                        ${safe(Shuttle.formatCurrency(total))}
-                    </p>
-                </div>
-
-                <div class="reservation-actions">
-                    ${
-                        status.toLowerCase() === "cancelled"
-                            ? '<p class="notice">This reservation has been cancelled.</p>'
-                            : `<button
-                                type="button"
-                                class="btn btn-danger"
-                                id="cancelReservation"
-                            >
-                                Cancel Reservation
-                            </button>`
-                    }
-                </div>
-            </article>
+            <div class="notice notice-${type}">
+                ${escape(message)}
+            </div>
         `;
-
-        const cancelButton = document.getElementById("cancelReservation");
-
-        if (cancelButton) {
-            cancelButton.addEventListener("click", function () {
-                cancelReservation(reference);
-            });
-        }
     }
 
-    function searchReservation(reference) {
-        const booking = Shuttle.findBooking(reference);
+    async function searchReservation(reference) {
+        const cleanReference = String(reference || "").trim();
 
-        if (!booking) {
-            resultContainer.innerHTML = `
-                <div class="empty-state">
-                    <h3>Reservation not found</h3>
-                    <p>
-                        Check your booking reference and try again.
-                    </p>
-                </div>
-            `;
-
+        if (!cleanReference) {
+            showMessage("Enter your booking reference to find your reservation.", "warning");
             return;
         }
 
-        renderReservation(booking);
+        currentReference = cleanReference;
+        showMessage("Searching for your reservation...");
+
+        try {
+            const booking = Shuttle.findBooking(cleanReference);
+
+            if (!booking) {
+                showMessage(
+                    "No reservation was found. Check your booking reference and try again.",
+                    "warning"
+                );
+                return;
+            }
+
+            const route = await getRoute(booking.routeId);
+
+            const routeName = route
+                ? `${route.origin} → ${route.destination}`
+                : "Route information unavailable";
+
+            const seats = Array.isArray(booking.seats)
+                ? booking.seats.join(", ")
+                : "Not recorded";
+
+            const status = booking.status || "Unknown";
+            const isCancelled = status.toLowerCase() === "cancelled";
+
+            resultContainer.innerHTML = `
+                <article class="reservation-card">
+                    <div class="reservation-card-header">
+                        <div>
+                            <span class="eyebrow">BOOKING REFERENCE</span>
+                            <h2>${escape(booking.reference)}</h2>
+                        </div>
+                        <span class="status-badge ${isCancelled ? "status-cancelled" : "status-confirmed"}">
+                            ${escape(status)}
+                        </span>
+                    </div>
+
+                    <div class="reservation-details">
+                        <div class="detail-item">
+                            <span>Passenger</span>
+                            <strong>${escape(booking.passengerName)}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Email</span>
+                            <strong>${escape(booking.passengerEmail)}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Phone</span>
+                            <strong>${escape(booking.passengerPhone)}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Route</span>
+                            <strong>${escape(routeName)}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Travel date</span>
+                            <strong>${escape(Shuttle.formatDate(booking.travelDate))}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Departure time</span>
+                            <strong>${escape(booking.departureTime || "Not specified")}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Selected seats</span>
+                            <strong>${escape(seats)}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Passengers</span>
+                            <strong>${escape(booking.numberOfPassengers ?? booking.seats?.length ?? 0)}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Fare per seat</span>
+                            <strong>${escape(Shuttle.formatCurrency(booking.farePerSeat || 0))}</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Total fare</span>
+                            <strong>${escape(Shuttle.formatCurrency(booking.totalFare || 0))}</strong>
+                        </div>
+                    </div>
+
+                    <div class="reservation-actions">
+                        ${
+                            isCancelled
+                                ? `<p class="notice notice-warning">This reservation has been cancelled.</p>`
+                                : `<button type="button" class="btn btn-danger" id="cancelReservation">
+                                    Cancel Reservation
+                                   </button>`
+                        }
+                    </div>
+                </article>
+            `;
+
+            const cancelButton = document.getElementById("cancelReservation");
+
+            if (cancelButton) {
+                cancelButton.addEventListener("click", cancelCurrentReservation);
+            }
+
+        } catch (error) {
+            console.error("Reservation search failed:", error);
+            showMessage("Something went wrong while retrieving your reservation. Please try again.", "error");
+        }
     }
 
-    function cancelReservation(reference) {
+    function cancelCurrentReservation() {
         const confirmed = window.confirm(
             "Are you sure you want to cancel this reservation?"
         );
 
-        if (!confirmed) {
-            return;
-        }
+        if (!confirmed) return;
 
         try {
-            const result = Shuttle.cancelBooking(reference);
+            const updatedBooking = Shuttle.cancelBooking(currentReference);
 
-            if (!result) {
-                alert("The reservation could not be cancelled.");
+            if (!updatedBooking) {
+                showMessage("The reservation could not be cancelled. Please search again.", "error");
                 return;
             }
 
-            alert("Your reservation has been cancelled successfully.");
-
-            searchReservation(reference);
-
+            searchReservation(currentReference);
         } catch (error) {
             console.error("Reservation cancellation failed:", error);
-
-            alert(
-                "Unable to cancel this reservation. Please try again."
-            );
+            showMessage("Unable to cancel this reservation. Please try again.", "error");
         }
     }
 
-    searchForm.addEventListener("submit", function (event) {
+    form.addEventListener("submit", event => {
         event.preventDefault();
-
-        const reference = referenceInput.value.trim();
-
-        if (!reference) {
-            alert("Please enter your booking reference.");
-            referenceInput.focus();
-            return;
-        }
-
-        searchReservation(reference);
+        searchReservation(referenceInput.value);
     });
 
-    const queryReference =
-        new URLSearchParams(window.location.search).get("reference");
+    const params = new URLSearchParams(window.location.search);
+    const referenceFromUrl = params.get("reference");
 
-    if (queryReference) {
-        referenceInput.value = queryReference;
-        searchReservation(queryReference);
+    if (referenceFromUrl) {
+        referenceInput.value = referenceFromUrl;
+        searchReservation(referenceFromUrl);
     }
 });
