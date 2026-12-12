@@ -1,0 +1,66 @@
+[
+  {
+    "id": "ROUTE001",
+    "origin": "Bondo Town",
+    "destination": "JOOUST Main Campus",
+    "fare": 50,
+    "duration": "15 minutes",
+    "description": "Campus shuttle connection between Bondo Town and the university."
+  },
+  {
+    "id": "ROUTE002",
+    "origin": "Kisumu CBD",
+    "destination": "JOOUST Main Campus",
+    "fare": 250,
+    "duration": "1 hour 30 minutes",
+    "description": "Shuttle connection between Kisumu and JOOUST Main Campus."
+  },
+  {
+    "id": "ROUTE003",
+    "origin": "Siaya Town",
+    "destination": "JOOUST Main Campus",
+    "fare": 150,
+    "duration": "45 minutes",
+    "description": "Transport connection between Siaya Town and the university."
+  },
+  {
+    "id": "ROUTE004",
+    "origin": "Usenge",
+    "destination": "JOOUST Main Campus",
+    "fare": 100,
+    "duration": "35 minutes",
+    "description": "Campus shuttle connection from Usenge to the university."
+  },
+  {
+    "id": "ROUTE005",
+    "origin": "Bondo Town",
+    "destination": "Kisumu CBD",
+    "fare": 200,
+    "duration": "1 hour 15 minutes",
+    "description": "Inter-town shuttle connection between Bondo and Kisumu."
+  },
+  {
+    "id": "ROUTE006",
+    "origin": "Bondo Town",
+    "destination": "Siaya Town",
+    "fare": 100,
+    "duration": "35 minutes",
+    "description": "Shuttle connection between Bondo and Siaya."
+  },
+  {
+    "id": "ROUTE007",
+    "origin": "Bondo Town",
+    "destination": "Usenge",
+    "fare": 80,
+    "duration": "25 minutes",
+    "description": "Shuttle connection between Bondo Town and Usenge."
+  },
+  {
+    "id": "ROUTE008",
+    "origin": "JOOUST Main Campus",
+    "destination": "Bondo Town",
+    "fare": 50,
+    "duration": "15 minutes",
+    "description": "Return campus shuttle from the university to Bondo Town."
+  }
+]
