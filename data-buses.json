@@ -1,0 +1,52 @@
+[
+  {
+    "id": "BUS001",
+    "name": "JOOUST Shuttle 01",
+    "registration": "KDA 101A",
+    "capacity": 30,
+    "seats": 30,
+    "type": "University Shuttle Bus",
+    "status": "Active",
+    "image": "assets/images/shuttle-01.jpg"
+  },
+  {
+    "id": "BUS002",
+    "name": "JOOUST Shuttle 02",
+    "registration": "KDB 202B",
+    "capacity": 25,
+    "seats": 25,
+    "type": "University Shuttle Bus",
+    "status": "Active",
+    "image": "assets/images/shuttle-02.jpg"
+  },
+  {
+    "id": "BUS003",
+    "name": "JOOUST Shuttle 03",
+    "registration": "KDC 303C",
+    "capacity": 33,
+    "seats": 33,
+    "type": "Mini Bus",
+    "status": "Active",
+    "image": "assets/images/shuttle-03.jpg"
+  },
+  {
+    "id": "BUS004",
+    "name": "JOOUST Shuttle 04",
+    "registration": "KDD 404D",
+    "capacity": 14,
+    "seats": 14,
+    "type": "University Van",
+    "status": "Active",
+    "image": "assets/images/shuttle-04.jpg"
+  },
+  {
+    "id": "BUS005",
+    "name": "JOOUST Shuttle 05",
+    "registration": "KDE 505E",
+    "capacity": 30,
+    "seats": 30,
+    "type": "University Shuttle Bus",
+    "status": "Maintenance",
+    "image": "assets/images/shuttle-05.jpg"
+  }
+]
