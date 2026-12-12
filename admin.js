@@ -1,205 +1,232 @@
-"use strict";
-
-document.addEventListener("DOMContentLoaded", async function () {
-    const Shuttle = window.Shuttle;
-
-    if (!Shuttle) {
-        console.error("Shuttle application has not been initialized.");
-        return;
-    }
-
+document.addEventListener("DOMContentLoaded", () => {
     const ADMIN_EMAIL = "admin@jooust.ac.ke";
     const ADMIN_PASSWORD = "Shuttle@2026";
-    const SESSION_KEY = "jcs_admin_session";
 
-    const loginForm = document.getElementById("adminLoginForm");
-    const loginPanel = document.getElementById("adminLoginPanel");
-    const dashboard = document.getElementById("adminDashboard");
-    const logoutButton = document.getElementById("adminLogout");
+    const elements = {
+        loginForm: document.getElementById("adminLoginForm"),
+        loginPanel: document.getElementById("adminLoginPanel"),
+        dashboard: document.getElementById("adminDashboard"),
+        logout: document.getElementById("adminLogout"),
+        message: document.getElementById("adminMessage"),
 
-    let routes = [];
-    let buses = [];
-    let schedules = [];
-    let bookings = [];
+        totalRoutes: document.getElementById("totalRoutes"),
+        totalBuses: document.getElementById("totalBuses"),
+        totalSchedules: document.getElementById("totalSchedules"),
+        totalBookings: document.getElementById("totalBookings"),
 
-    function escape(value) {
-        return Shuttle.escapeHTML(
-            value === undefined || value === null
-                ? ""
-                : String(value)
-        );
+        routesTable: document.getElementById("routesTableBody"),
+        busesTable: document.getElementById("busesTableBody"),
+        schedulesTable: document.getElementById("schedulesTableBody"),
+        bookingsTable: document.getElementById("bookingsTableBody"),
+
+        routeForm: document.getElementById("routeForm"),
+        busForm: document.getElementById("busForm"),
+        scheduleForm: document.getElementById("scheduleForm"),
+
+        scheduleRoute: document.getElementById("scheduleRoute"),
+        scheduleBus: document.getElementById("scheduleBus")
+    };
+
+    const escapeHTML = value =>
+        Shuttle.escapeHTML(String(value ?? ""));
+
+    function showMessage(message, type = "success") {
+        if (!elements.message) return;
+
+        elements.message.className = `notice notice-${type}`;
+        elements.message.textContent = message;
+        elements.message.style.display = "block";
     }
 
-    function getSession() {
-        return Shuttle.getStorage(SESSION_KEY);
+    function hideMessage() {
+        if (!elements.message) return;
+
+        elements.message.textContent = "";
+        elements.message.style.display = "none";
     }
 
-    function isAuthenticated() {
-        const session = getSession();
-
-        return Boolean(
-            session &&
-            session.authenticated === true
-        );
+    function isLoggedIn() {
+        return Boolean(Shuttle.getStorage("jcs_admin_session", null));
     }
 
-    function showLogin() {
-        if (loginPanel) {
-            loginPanel.hidden = false;
+    function updateAccessView() {
+        const loggedIn = isLoggedIn();
+
+        if (elements.loginPanel) {
+            elements.loginPanel.style.display = loggedIn ? "none" : "block";
         }
 
-        if (dashboard) {
-            dashboard.hidden = true;
-        }
-    }
-
-    function showDashboard() {
-        if (loginPanel) {
-            loginPanel.hidden = true;
+        if (elements.dashboard) {
+            elements.dashboard.style.display = loggedIn ? "block" : "none";
         }
 
-        if (dashboard) {
-            dashboard.hidden = false;
-        }
-    }
-
-    function setMessage(message, type) {
-        const messageBox = document.getElementById("adminMessage");
-
-        if (!messageBox) {
-            alert(message);
-            return;
+        if (elements.logout) {
+            elements.logout.style.display = loggedIn ? "inline-flex" : "none";
         }
 
-        messageBox.textContent = message;
-        messageBox.className = "admin-message " + (type || "info");
-        messageBox.hidden = false;
-    }
-
-    function clearForm(form) {
-        if (!form) {
-            return;
-        }
-
-        form.reset();
-
-        const hiddenId = form.querySelector('[name="id"]');
-
-        if (hiddenId) {
-            hiddenId.value = "";
-        }
-
-        const submitButton = form.querySelector('[type="submit"]');
-
-        if (submitButton) {
-            submitButton.textContent = "Save";
+        if (loggedIn) {
+            loadDashboard();
         }
     }
 
-    function getFormData(form) {
-        const formData = new FormData(form);
-        const result = {};
-
-        formData.forEach(function (value, key) {
-            result[key] = typeof value === "string"
-                ? value.trim()
-                : value;
-        });
-
-        return result;
-    }
-
-    function generateId(prefix) {
-        if (window.crypto && typeof window.crypto.randomUUID === "function") {
-            return prefix + "-" + window.crypto.randomUUID();
-        }
-
-        return prefix + "-" + Date.now() + "-" +
-            Math.random().toString(36).slice(2, 8);
-    }
-
-    function updateCollection(collectionName, items) {
-        const saved = Shuttle.saveCollection(collectionName, items);
-
-        if (saved === false) {
-            throw new Error("Unable to save " + collectionName + ".");
-        }
-    }
-
-    async function loadData() {
-        const results = await Promise.all([
+    async function getData() {
+        const [routes, buses, schedules] = await Promise.all([
             Shuttle.getCollection("routes"),
             Shuttle.getCollection("buses"),
             Shuttle.getCollection("schedules")
         ]);
 
-        routes = results[0];
-        buses = results[1];
-        schedules = results[2];
-        bookings = Shuttle.getBookings() || [];
-
-        renderDashboard();
+        return {
+            routes: routes || [],
+            buses: buses || [],
+            schedules: schedules || [],
+            bookings: Shuttle.getBookings() || []
+        };
     }
 
-    function updateStatistics() {
-        const activeRoutes = routes.length;
-        const totalBuses = buses.length;
-        const totalSchedules = schedules.length;
-        const totalBookings = bookings.filter(function (booking) {
-            return (booking.status || "").toLowerCase() !== "cancelled";
-        }).length;
+    async function saveData(collection, records) {
+        await Shuttle.saveCollection(collection, records);
+    }
 
-        const values = {
-            totalRoutes: activeRoutes,
-            totalBuses: totalBuses,
-            totalSchedules: totalSchedules,
-            totalBookings: totalBookings
-        };
+    function createId(prefix) {
+        return `${prefix}${Date.now().toString().slice(-8)}`;
+    }
 
-        Object.keys(values).forEach(function (id) {
-            const element = document.getElementById(id);
+    function setFormValues(form, record) {
+        Object.entries(record).forEach(([key, value]) => {
+            const field = form.elements.namedItem(key);
 
-            if (element) {
-                element.textContent = values[id];
+            if (field) {
+                field.value = value ?? "";
             }
         });
     }
 
-    function renderRoutes() {
-        const body = document.getElementById("routesTableBody");
+    function resetForm(form) {
+        if (!form) return;
 
-        if (!body) {
+        form.reset();
+
+        const idField = form.elements.namedItem("id");
+
+        if (idField) {
+            idField.value = "";
+        }
+    }
+
+    function updateStats(data) {
+        if (elements.totalRoutes) {
+            elements.totalRoutes.textContent = data.routes.length;
+        }
+
+        if (elements.totalBuses) {
+            elements.totalBuses.textContent = data.buses.length;
+        }
+
+        if (elements.totalSchedules) {
+            elements.totalSchedules.textContent = data.schedules.length;
+        }
+
+        if (elements.totalBookings) {
+            elements.totalBookings.textContent = data.bookings.length;
+        }
+    }
+
+    function renderRoutes(routes) {
+        if (!elements.routesTable) return;
+
+        if (!routes.length) {
+            elements.routesTable.innerHTML =
+                `<tr><td colspan="6">No routes available.</td></tr>`;
             return;
         }
 
-        if (routes.length === 0) {
-            body.innerHTML = `
-                <tr>
-                    <td colspan="5">No routes have been added.</td>
-                </tr>
-            `;
+        elements.routesTable.innerHTML = routes.map(route => `
+            <tr>
+                <td>${escapeHTML(route.id)}</td>
+                <td>${escapeHTML(route.origin)}</td>
+                <td>${escapeHTML(route.destination)}</td>
+                <td>${escapeHTML(Shuttle.formatCurrency(route.fare))}</td>
+                <td>${escapeHTML(route.duration)}</td>
+                <td>
+                    <button type="button" class="btn btn-small"
+                        data-action="edit-route" data-id="${escapeHTML(route.id)}">
+                        Edit
+                    </button>
+                    <button type="button" class="btn btn-small btn-danger"
+                        data-action="delete-route" data-id="${escapeHTML(route.id)}">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    function renderBuses(buses) {
+        if (!elements.busesTable) return;
+
+        if (!buses.length) {
+            elements.busesTable.innerHTML =
+                `<tr><td colspan="6">No buses available.</td></tr>`;
             return;
         }
 
-        body.innerHTML = routes.map(function (route) {
+        elements.busesTable.innerHTML = buses.map(bus => `
+            <tr>
+                <td>${escapeHTML(bus.id)}</td>
+                <td>${escapeHTML(bus.name)}</td>
+                <td>${escapeHTML(bus.registration)}</td>
+                <td>${escapeHTML(bus.capacity)}</td>
+                <td>${escapeHTML(bus.status || "Active")}</td>
+                <td>
+                    <button type="button" class="btn btn-small"
+                        data-action="edit-bus" data-id="${escapeHTML(bus.id)}">
+                        Edit
+                    </button>
+                    <button type="button" class="btn btn-small btn-danger"
+                        data-action="delete-bus" data-id="${escapeHTML(bus.id)}">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+    function renderSchedules(schedules, routes, buses) {
+        if (!elements.schedulesTable) return;
+
+        if (!schedules.length) {
+            elements.schedulesTable.innerHTML =
+                `<tr><td colspan="7">No schedules available.</td></tr>`;
+            return;
+        }
+
+        elements.schedulesTable.innerHTML = schedules.map(schedule => {
+            const route = routes.find(item =>
+                String(item.id) === String(schedule.routeId)
+            );
+
+            const bus = buses.find(item =>
+                String(item.id) === String(schedule.busId)
+            );
+
             return `
                 <tr>
-                    <td>${escape(route.id)}</td>
-                    <td>${escape(route.origin)}</td>
-                    <td>${escape(route.destination)}</td>
-                    <td>${escape(Shuttle.formatCurrency(Number(route.fare) || 0))}</td>
+                    <td>${escapeHTML(schedule.id)}</td>
+                    <td>${escapeHTML(route
+                        ? `${route.origin} → ${route.destination}`
+                        : schedule.routeId)}</td>
+                    <td>${escapeHTML(bus ? bus.name : schedule.busId)}</td>
+                    <td>${escapeHTML(schedule.date)}</td>
+                    <td>${escapeHTML(schedule.departureTime)}</td>
+                    <td>${escapeHTML(schedule.status || "Scheduled")}</td>
                     <td>
-                        <button type="button"
-                            class="btn btn-small"
-                            data-action="edit-route"
-                            data-id="${escape(route.id)}">
+                        <button type="button" class="btn btn-small"
+                            data-action="edit-schedule" data-id="${escapeHTML(schedule.id)}">
                             Edit
                         </button>
-
-                        <button type="button"
-                            class="btn btn-danger btn-small"
-                            data-action="delete-route"
-                            data-id="${escape(route.id)}">
+                        <button type="button" class="btn btn-small btn-danger"
+                            data-action="delete-schedule" data-id="${escapeHTML(schedule.id)}">
                             Delete
                         </button>
                     </td>
@@ -208,145 +235,44 @@ document.addEventListener("DOMContentLoaded", async function () {
         }).join("");
     }
 
-    function renderBuses() {
-        const body = document.getElementById("busesTableBody");
+    function renderBookings(bookings, routes) {
+        if (!elements.bookingsTable) return;
 
-        if (!body) {
+        if (!bookings.length) {
+            elements.bookingsTable.innerHTML =
+                `<tr><td colspan="7">No reservations recorded.</td></tr>`;
             return;
         }
 
-        if (buses.length === 0) {
-            body.innerHTML = `
-                <tr>
-                    <td colspan="5">No buses have been registered.</td>
-                </tr>
-            `;
-            return;
-        }
+        elements.bookingsTable.innerHTML = bookings.map(booking => {
+            const route = routes.find(item =>
+                String(item.id) === String(booking.routeId)
+            );
 
-        body.innerHTML = buses.map(function (bus) {
-            return `
-                <tr>
-                    <td>${escape(bus.id)}</td>
-                    <td>${escape(bus.name)}</td>
-                    <td>${escape(bus.registration)}</td>
-                    <td>${escape(bus.capacity || bus.seats || 0)}</td>
-                    <td>
-                        <button type="button"
-                            class="btn btn-small"
-                            data-action="edit-bus"
-                            data-id="${escape(bus.id)}">
-                            Edit
-                        </button>
+            const routeName = route
+                ? `${route.origin} → ${route.destination}`
+                : "Route unavailable";
 
-                        <button type="button"
-                            class="btn btn-danger btn-small"
-                            data-action="delete-bus"
-                            data-id="${escape(bus.id)}">
-                            Delete
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join("");
-    }
-
-    function renderSchedules() {
-        const body = document.getElementById("schedulesTableBody");
-
-        if (!body) {
-            return;
-        }
-
-        if (schedules.length === 0) {
-            body.innerHTML = `
-                <tr>
-                    <td colspan="7">No schedules have been created.</td>
-                </tr>
-            `;
-            return;
-        }
-
-        body.innerHTML = schedules.map(function (schedule) {
-            const route = routes.find(function (item) {
-                return String(item.id) === String(schedule.routeId);
-            });
-
-            const bus = buses.find(function (item) {
-                return String(item.id) === String(schedule.busId);
-            });
+            const cancelled =
+                String(booking.status).toLowerCase() === "cancelled";
 
             return `
                 <tr>
-                    <td>${escape(schedule.id)}</td>
-                    <td>${escape(route ? route.origin + " to " + route.destination : "Unknown route")}</td>
-                    <td>${escape(bus ? bus.name : "Unassigned")}</td>
-                    <td>${escape(schedule.date)}</td>
-                    <td>${escape(schedule.departureTime)}</td>
-                    <td>${escape(schedule.status || "Scheduled")}</td>
-                    <td>
-                        <button type="button"
-                            class="btn btn-small"
-                            data-action="edit-schedule"
-                            data-id="${escape(schedule.id)}">
-                            Edit
-                        </button>
-
-                        <button type="button"
-                            class="btn btn-danger btn-small"
-                            data-action="delete-schedule"
-                            data-id="${escape(schedule.id)}">
-                            Delete
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join("");
-    }
-
-    function renderBookings() {
-        const body = document.getElementById("bookingsTableBody");
-
-        if (!body) {
-            return;
-        }
-
-        if (bookings.length === 0) {
-            body.innerHTML = `
-                <tr>
-                    <td colspan="7">No reservations have been made.</td>
-                </tr>
-            `;
-            return;
-        }
-
-        body.innerHTML = bookings.map(function (booking) {
-            const route = routes.find(function (item) {
-                return String(item.id) === String(booking.routeId);
-            });
-
-            const reference = booking.reference ||
-                booking.bookingReference ||
-                booking.id;
-
-            return `
-                <tr>
-                    <td>${escape(reference)}</td>
-                    <td>${escape(booking.passengerName)}</td>
-                    <td>${escape(route ? route.origin + " to " + route.destination : "Unknown route")}</td>
-                    <td>${escape(booking.travelDate)}</td>
-                    <td>${escape(Array.isArray(booking.seats) ? booking.seats.join(", ") : booking.seatNumber || "")}</td>
-                    <td>${escape(booking.status || "Confirmed")}</td>
+                    <td>${escapeHTML(booking.reference)}</td>
+                    <td>${escapeHTML(booking.passengerName)}</td>
+                    <td>${escapeHTML(routeName)}</td>
+                    <td>${escapeHTML(booking.travelDate)}</td>
+                    <td>${escapeHTML(Shuttle.formatCurrency(booking.totalFare || 0))}</td>
+                    <td>${escapeHTML(booking.status || "Unknown")}</td>
                     <td>
                         ${
-                            (booking.status || "").toLowerCase() === "cancelled"
-                                ? "Cancelled"
-                                : `<button type="button"
-                                    class="btn btn-danger btn-small"
+                            cancelled
+                                ? `<span>Cancelled</span>`
+                                : `<button type="button" class="btn btn-small btn-danger"
                                     data-action="cancel-booking"
-                                    data-id="${escape(reference)}">
+                                    data-id="${escapeHTML(booking.reference)}">
                                     Cancel
-                                </button>`
+                                   </button>`
                         }
                     </td>
                 </tr>
@@ -354,439 +280,390 @@ document.addEventListener("DOMContentLoaded", async function () {
         }).join("");
     }
 
-    function populateSelect(selectId, items, labelFunction) {
-        const select = document.getElementById(selectId);
-
-        if (!select) {
-            return;
+    function populateScheduleOptions(routes, buses) {
+        if (elements.scheduleRoute) {
+            elements.scheduleRoute.innerHTML =
+                `<option value="">Select route</option>` +
+                routes.map(route => `
+                    <option value="${escapeHTML(route.id)}">
+                        ${escapeHTML(route.origin)} → ${escapeHTML(route.destination)}
+                    </option>
+                `).join("");
         }
 
-        select.innerHTML = '<option value="">Select</option>';
-
-        items.forEach(function (item) {
-            const option = document.createElement("option");
-
-            option.value = item.id;
-            option.textContent = labelFunction(item);
-
-            select.appendChild(option);
-        });
+        if (elements.scheduleBus) {
+            elements.scheduleBus.innerHTML =
+                `<option value="">Select bus</option>` +
+                buses.map(bus => `
+                    <option value="${escapeHTML(bus.id)}">
+                        ${escapeHTML(bus.name)} (${escapeHTML(bus.registration)})
+                    </option>
+                `).join("");
+        }
     }
 
-    function renderDashboard() {
-        updateStatistics();
-        renderRoutes();
-        renderBuses();
-        renderSchedules();
-        renderBookings();
-
-        populateSelect("scheduleRoute", routes, function (route) {
-            return route.origin + " to " + route.destination;
-        });
-
-        populateSelect("scheduleBus", buses, function (bus) {
-            return bus.name + " (" + bus.registration + ")";
-        });
-    }
-
-    function saveRoute(data) {
-        if (!data.origin || !data.destination || data.origin === data.destination) {
-            throw new Error("Enter two different route locations.");
-        }
-
-        const fare = Number(data.fare);
-
-        if (!Number.isFinite(fare) || fare < 0) {
-            throw new Error("Enter a valid route fare.");
-        }
-
-        const existingIndex = routes.findIndex(function (route) {
-            return String(route.id) === String(data.id);
-        });
-
-        const route = {
-            id: data.id || generateId("ROUTE"),
-            origin: data.origin,
-            destination: data.destination,
-            fare: fare,
-            duration: data.duration || "",
-            description: data.description || ""
-        };
-
-        if (existingIndex >= 0) {
-            routes[existingIndex] = route;
-        } else {
-            routes.push(route);
-        }
-
-        updateCollection("routes", routes);
-        renderDashboard();
-    }
-
-    function saveBus(data) {
-        if (!data.name || !data.registration) {
-            throw new Error("Enter the bus name and registration number.");
-        }
-
-        const capacity = Number(data.capacity);
-
-        if (!Number.isInteger(capacity) || capacity < 1) {
-            throw new Error("Enter a valid bus seat capacity.");
-        }
-
-        const existingIndex = buses.findIndex(function (bus) {
-            return String(bus.id) === String(data.id);
-        });
-
-        const bus = {
-            id: data.id || generateId("BUS"),
-            name: data.name,
-            registration: data.registration,
-            capacity: capacity,
-            seats: capacity
-        };
-
-        if (existingIndex >= 0) {
-            buses[existingIndex] = bus;
-        } else {
-            buses.push(bus);
-        }
-
-        updateCollection("buses", buses);
-        renderDashboard();
-    }
-
-    function saveSchedule(data) {
-        if (!data.routeId || !data.busId || !data.date ||
-            !data.departureTime || !data.arrivalTime) {
-            throw new Error("Complete all required schedule fields.");
-        }
-
-        if (!Shuttle.isValidDate(data.date)) {
-            throw new Error("Enter a valid travel date.");
-        }
-
-        const bus = buses.find(function (item) {
-            return String(item.id) === String(data.busId);
-        });
-
-        if (!bus) {
-            throw new Error("Select a registered bus.");
-        }
-
-        const existingIndex = schedules.findIndex(function (schedule) {
-            return String(schedule.id) === String(data.id);
-        });
-
-        const schedule = {
-            id: data.id || generateId("SCHEDULE"),
-            routeId: data.routeId,
-            busId: data.busId,
-            date: data.date,
-            departureTime: data.departureTime,
-            arrivalTime: data.arrivalTime,
-            availableSeats: Number(bus.capacity || bus.seats),
-            status: data.status || "Scheduled"
-        };
-
-        if (existingIndex >= 0) {
-            const oldSchedule = schedules[existingIndex];
-
-            schedule.availableSeats = Number(
-                oldSchedule.availableSeats ?? bus.capacity ?? bus.seats
-            );
-
-            schedules[existingIndex] = schedule;
-        } else {
-            schedules.push(schedule);
-        }
-
-        updateCollection("schedules", schedules);
-        renderDashboard();
-    }
-
-    function editItem(type, id) {
-        const configuration = {
-            route: {
-                items: routes,
-                formId: "routeForm",
-                fields: ["id", "origin", "destination", "fare", "duration", "description"]
-            },
-            bus: {
-                items: buses,
-                formId: "busForm",
-                fields: ["id", "name", "registration", "capacity"]
-            },
-            schedule: {
-                items: schedules,
-                formId: "scheduleForm",
-                fields: ["id", "routeId", "busId", "date", "departureTime", "arrivalTime", "status"]
-            }
-        };
-
-        const config = configuration[type];
-
-        if (!config) {
-            return;
-        }
-
-        const item = config.items.find(function (entry) {
-            return String(entry.id) === String(id);
-        });
-
-        const form = document.getElementById(config.formId);
-
-        if (!item || !form) {
-            return;
-        }
-
-        config.fields.forEach(function (field) {
-            const input = form.elements.namedItem(field);
-
-            if (input) {
-                input.value = item[field] ?? "";
-            }
-        });
-
-        form.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-    }
-
-    function deleteItem(type, id) {
-        const settings = {
-            route: {
-                items: routes,
-                collection: "routes",
-                label: "route"
-            },
-            bus: {
-                items: buses,
-                collection: "buses",
-                label: "bus"
-            },
-            schedule: {
-                items: schedules,
-                collection: "schedules",
-                label: "schedule"
-            }
-        };
-
-        const config = settings[type];
-
-        if (!config) {
-            return;
-        }
-
-        if (type === "route" && schedules.some(function (item) {
-            return String(item.routeId) === String(id);
-        })) {
-            alert("This route has schedules. Remove those schedules first.");
-            return;
-        }
-
-        if (type === "bus" && schedules.some(function (item) {
-            return String(item.busId) === String(id);
-        })) {
-            alert("This bus is assigned to a schedule. Remove or reassign the schedule first.");
-            return;
-        }
-
-        if (!window.confirm("Delete this " + config.label + "?")) {
-            return;
-        }
-
+    async function loadDashboard() {
         try {
-            const remaining = config.items.filter(function (item) {
-                return String(item.id) !== String(id);
-            });
+            const data = await getData();
 
-            updateCollection(config.collection, remaining);
-
-            if (type === "route") routes = remaining;
-            if (type === "bus") buses = remaining;
-            if (type === "schedule") schedules = remaining;
-
-            renderDashboard();
-            setMessage("The " + config.label + " was deleted.", "success");
+            updateStats(data);
+            renderRoutes(data.routes);
+            renderBuses(data.buses);
+            renderSchedules(data.schedules, data.routes, data.buses);
+            renderBookings(data.bookings, data.routes);
+            populateScheduleOptions(data.routes, data.buses);
 
         } catch (error) {
-            console.error(error);
-            setMessage(error.message, "error");
+            console.error("Dashboard loading failed:", error);
+            showMessage("Unable to load dashboard information.", "error");
         }
     }
 
-    function cancelPassengerBooking(reference) {
-        if (!window.confirm("Cancel this passenger reservation?")) {
-            return;
-        }
+    if (elements.loginForm) {
+        elements.loginForm.addEventListener("submit", event => {
+            event.preventDefault();
+            hideMessage();
 
-        try {
-            const result = Shuttle.cancelBooking(reference);
+            const email = document.getElementById("adminEmail")?.value.trim();
+            const password = document.getElementById("adminPassword")?.value;
 
-            if (!result) {
-                throw new Error("The reservation could not be cancelled.");
+            if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+                Shuttle.setStorage("jcs_admin_session", {
+                    email,
+                    loggedInAt: new Date().toISOString()
+                });
+
+                showMessage("Administrator login successful.");
+                updateAccessView();
+            } else {
+                showMessage("Incorrect administrator email or password.", "error");
             }
-
-            bookings = Shuttle.getBookings() || [];
-
-            renderDashboard();
-            setMessage("Reservation cancelled successfully.", "success");
-
-        } catch (error) {
-            console.error(error);
-            setMessage(error.message, "error");
-        }
+        });
     }
 
-    function setupForms() {
-        const forms = [
-            {
-                id: "routeForm",
-                save: saveRoute,
-                label: "Route"
-            },
-            {
-                id: "busForm",
-                save: saveBus,
-                label: "Bus"
-            },
-            {
-                id: "scheduleForm",
-                save: saveSchedule,
-                label: "Schedule"
-            }
-        ];
+    if (elements.logout) {
+        elements.logout.addEventListener("click", () => {
+            Shuttle.removeStorage("jcs_admin_session");
+            updateAccessView();
+            showMessage("You have been logged out.", "info");
+        });
+    }
 
-        forms.forEach(function (config) {
-            const form = document.getElementById(config.id);
+    if (elements.routeForm) {
+        elements.routeForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            hideMessage();
 
-            if (!form) {
-                return;
-            }
+            try {
+                const formData = new FormData(elements.routeForm);
+                const data = await getData();
 
-            form.addEventListener("submit", function (event) {
-                event.preventDefault();
+                const id = String(formData.get("id") || "").trim()
+                    || createId("ROUTE");
 
-                try {
-                    const data = getFormData(form);
+                const route = {
+                    id,
+                    origin: String(formData.get("origin") || "").trim(),
+                    destination: String(formData.get("destination") || "").trim(),
+                    fare: Number(formData.get("fare")),
+                    duration: String(formData.get("duration") || "").trim(),
+                    description: String(formData.get("description") || "").trim()
+                };
 
-                    config.save(data);
-
-                    clearForm(form);
-
-                    setMessage(
-                        config.label + " saved successfully.",
-                        "success"
-                    );
-
-                } catch (error) {
-                    console.error(error);
-                    setMessage(error.message, "error");
+                if (!route.origin || !route.destination ||
+                    route.origin.toLowerCase() === route.destination.toLowerCase() ||
+                    !Number.isFinite(route.fare) || route.fare < 0 ||
+                    !route.duration) {
+                    showMessage("Enter valid route details. Origin and destination must differ.", "warning");
+                    return;
                 }
-            });
+
+                const index = data.routes.findIndex(item =>
+                    String(item.id) === id
+                );
+
+                if (index >= 0) {
+                    data.routes[index] = route;
+                } else {
+                    data.routes.push(route);
+                }
+
+                await saveData("routes", data.routes);
+                resetForm(elements.routeForm);
+                await loadDashboard();
+
+                showMessage(index >= 0
+                    ? "Route updated successfully."
+                    : "New route added successfully.");
+
+            } catch (error) {
+                console.error(error);
+                showMessage("Unable to save route details.", "error");
+            }
         });
     }
 
-    function setupTableActions() {
-        document.addEventListener("click", function (event) {
-            const button = event.target.closest("[data-action]");
+    if (elements.busForm) {
+        elements.busForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            hideMessage();
 
-            if (!button) {
+            try {
+                const formData = new FormData(elements.busForm);
+                const data = await getData();
+
+                const id = String(formData.get("id") || "").trim()
+                    || createId("BUS");
+
+                const bus = {
+                    id,
+                    name: String(formData.get("name") || "").trim(),
+                    registration: String(formData.get("registration") || "").trim(),
+                    capacity: Number(formData.get("capacity")),
+                    status: String(formData.get("status") || "Active").trim()
+                };
+
+                if (!bus.name || !bus.registration ||
+                    !Number.isInteger(bus.capacity) || bus.capacity < 1) {
+                    showMessage("Enter a valid bus name, registration and passenger capacity.", "warning");
+                    return;
+                }
+
+                const index = data.buses.findIndex(item =>
+                    String(item.id) === id
+                );
+
+                if (index >= 0) {
+                    data.buses[index] = {
+                        ...data.buses[index],
+                        ...bus
+                    };
+                } else {
+                    data.buses.push(bus);
+                }
+
+                await saveData("buses", data.buses);
+                resetForm(elements.busForm);
+                await loadDashboard();
+
+                showMessage(index >= 0
+                    ? "Bus information updated successfully."
+                    : "New bus added successfully.");
+
+            } catch (error) {
+                console.error(error);
+                showMessage("Unable to save bus information.", "error");
+            }
+        });
+    }
+
+    if (elements.scheduleForm) {
+        elements.scheduleForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            hideMessage();
+
+            try {
+                const formData = new FormData(elements.scheduleForm);
+                const data = await getData();
+
+                const id = String(formData.get("id") || "").trim()
+                    || createId("SCH");
+
+                const routeId = String(formData.get("routeId") || "");
+                const busId = String(formData.get("busId") || "");
+                const date = String(formData.get("date") || "");
+                const departureTime = String(formData.get("departureTime") || "");
+                const arrivalTime = String(formData.get("arrivalTime") || "");
+                const status = String(formData.get("status") || "Scheduled");
+
+                const route = data.routes.find(item =>
+                    String(item.id) === routeId
+                );
+
+                const bus = data.buses.find(item =>
+                    String(item.id) === busId
+                );
+
+                if (!route || !bus || !date || !departureTime ||
+                    !arrivalTime || departureTime >= arrivalTime) {
+                    showMessage("Select a valid route, bus, date and travel times.", "warning");
+                    return;
+                }
+
+                if (String(bus.status).toLowerCase() === "maintenance") {
+                    showMessage("This bus is under maintenance and cannot be scheduled.", "warning");
+                    return;
+                }
+
+                const index = data.schedules.findIndex(item =>
+                    String(item.id) === id
+                );
+
+                const existingSeats = index >= 0
+                    ? data.schedules[index].availableSeats
+                    : bus.capacity;
+
+                const schedule = {
+                    id,
+                    routeId,
+                    busId,
+                    date,
+                    departureTime,
+                    arrivalTime,
+                    status,
+                    availableSeats: Math.min(
+                        Number(existingSeats ?? bus.capacity),
+                        bus.capacity
+                    )
+                };
+
+                if (index >= 0) {
+                    data.schedules[index] = schedule;
+                } else {
+                    data.schedules.push(schedule);
+                }
+
+                await saveData("schedules", data.schedules);
+                resetForm(elements.scheduleForm);
+                await loadDashboard();
+
+                showMessage(index >= 0
+                    ? "Schedule updated successfully."
+                    : "New schedule added successfully.");
+
+            } catch (error) {
+                console.error(error);
+                showMessage("Unable to save schedule information.", "error");
+            }
+        });
+    }
+
+    async function handleTableAction(event) {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+
+        const action = button.dataset.action;
+        const id = button.dataset.id;
+
+        if (!id) return;
+
+        try {
+            const data = await getData();
+
+            if (action === "edit-route") {
+                const record = data.routes.find(item => String(item.id) === id);
+                if (record) {
+                    setFormValues(elements.routeForm, record);
+                    elements.routeForm.scrollIntoView({ behavior: "smooth" });
+                }
                 return;
             }
 
-            const action = button.dataset.action;
-            const id = button.dataset.id;
-
-            if (!id) {
+            if (action === "edit-bus") {
+                const record = data.buses.find(item => String(item.id) === id);
+                if (record) {
+                    setFormValues(elements.busForm, record);
+                    elements.busForm.scrollIntoView({ behavior: "smooth" });
+                }
                 return;
             }
 
-            if (action === "edit-route") editItem("route", id);
-            if (action === "edit-bus") editItem("bus", id);
-            if (action === "edit-schedule") editItem("schedule", id);
+            if (action === "edit-schedule") {
+                const record = data.schedules.find(item => String(item.id) === id);
+                if (record) {
+                    setFormValues(elements.scheduleForm, record);
+                    elements.scheduleForm.scrollIntoView({ behavior: "smooth" });
+                }
+                return;
+            }
 
-            if (action === "delete-route") deleteItem("route", id);
-            if (action === "delete-bus") deleteItem("bus", id);
-            if (action === "delete-schedule") deleteItem("schedule", id);
+            if (action === "delete-route") {
+                const usedBySchedule = data.schedules.some(item =>
+                    String(item.routeId) === id
+                );
+
+                if (usedBySchedule) {
+                    showMessage("This route is used by a schedule. Remove or update those schedules first.", "warning");
+                    return;
+                }
+
+                if (!window.confirm("Delete this route?")) return;
+
+                const updated = data.routes.filter(item =>
+                    String(item.id) !== id
+                );
+
+                await saveData("routes", updated);
+                await loadDashboard();
+                showMessage("Route deleted successfully.");
+                return;
+            }
+
+            if (action === "delete-bus") {
+                const usedBySchedule = data.schedules.some(item =>
+                    String(item.busId) === id
+                );
+
+                if (usedBySchedule) {
+                    showMessage("This bus is assigned to a schedule. Remove or update those schedules first.", "warning");
+                    return;
+                }
+
+                if (!window.confirm("Delete this bus?")) return;
+
+                const updated = data.buses.filter(item =>
+                    String(item.id) !== id
+                );
+
+                await saveData("buses", updated);
+                await loadDashboard();
+                showMessage("Bus deleted successfully.");
+                return;
+            }
+
+            if (action === "delete-schedule") {
+                if (!window.confirm("Delete this schedule?")) return;
+
+                const updated = data.schedules.filter(item =>
+                    String(item.id) !== id
+                );
+
+                await saveData("schedules", updated);
+                await loadDashboard();
+                showMessage("Schedule deleted successfully.");
+                return;
+            }
 
             if (action === "cancel-booking") {
-                cancelPassengerBooking(id);
-            }
-        });
-    }
+                if (!window.confirm("Cancel this passenger reservation?")) return;
 
-    function setupLogin() {
-        if (!loginForm) {
-            return;
-        }
+                const updatedBooking = Shuttle.cancelBooking(id);
 
-        loginForm.addEventListener("submit", async function (event) {
-            event.preventDefault();
+                if (!updatedBooking) {
+                    showMessage("The reservation could not be cancelled.", "error");
+                    return;
+                }
 
-            const email = document.getElementById("adminEmail");
-            const password = document.getElementById("adminPassword");
-
-            if (!email || !password) {
-                return;
+                await loadDashboard();
+                showMessage("Passenger reservation cancelled.");
             }
 
-            if (
-                email.value.trim().toLowerCase() !== ADMIN_EMAIL ||
-                password.value !== ADMIN_PASSWORD
-            ) {
-                setMessage("Incorrect administrator email or password.", "error");
-                return;
-            }
-
-            Shuttle.setStorage(SESSION_KEY, {
-                authenticated: true,
-                email: ADMIN_EMAIL,
-                loginTime: new Date().toISOString()
-            });
-
-            await initializeDashboard();
-        });
-    }
-
-    function setupLogout() {
-        if (!logoutButton) {
-            return;
-        }
-
-        logoutButton.addEventListener("click", function () {
-            Shuttle.removeStorage(SESSION_KEY);
-            showLogin();
-
-            const password = document.getElementById("adminPassword");
-
-            if (password) {
-                password.value = "";
-            }
-        });
-    }
-
-    async function initializeDashboard() {
-        showDashboard();
-
-        try {
-            await loadData();
         } catch (error) {
-            console.error("Administrator dashboard failed to load:", error);
-            setMessage("Unable to load dashboard information.", "error");
+            console.error("Administration action failed:", error);
+            showMessage("The requested action could not be completed.", "error");
         }
     }
 
-    setupLogin();
-    setupLogout();
-    setupForms();
-    setupTableActions();
+    [
+        elements.routesTable,
+        elements.busesTable,
+        elements.schedulesTable,
+        elements.bookingsTable
+    ].forEach(table => {
+        if (table) {
+            table.addEventListener("click", handleTableAction);
+        }
+    });
 
-    if (isAuthenticated()) {
-        await initializeDashboard();
-    } else {
-        showLogin();
-    }
+    updateAccessView();
 });
