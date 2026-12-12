@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="JOOUST Campus Shuttle Seat Reservation System. Explore routes, check shuttle schedules and reserve your seat online.">
+
+    <title>JOOUST Campus Shuttle | Travel Smart</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="main-header">
+
+        <a href="index.html" class="brand">
+
+            <div class="brand-icon">🚌</div>
+
+            <div class="brand-text">
+                <h2>JOOUST</h2>
+                <span>Campus Shuttle</span>
+            </div>
+
+        </a>
+
+        <button class="menu-toggle"
+                id="menuToggle"
+                aria-label="Toggle navigation"
+                aria-expanded="false">
+            ☰
+        </button>
+
+        <nav class="navbar" id="navbar">
+
+            <a href="index.html" class="active">Home</a>
+
+            <a href="routes.html">Routes</a>
+
+            <a href="schedule.html">Schedules</a>
+
+            <a href="booking.html">Book a Seat</a>
+
+            <a href="reservations.html">My Reservations</a>
+
+            <a href="about.html">About</a>
+
+            <a href="contact.html">Contact</a>
+
+        </nav>
+
+        <a href="admin.html" class="admin-link">
+            Administration
+        </a>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <main>
+
+        <section class="hero">
+
+            <div class="hero-overlay"></div>
+
+            <div class="hero-content">
+
+                <span class="hero-label">
+                    JOOUST CAMPUS TRANSPORT
+                </span>
+
+                <h1>
+                    Your Journey.<br>
+                    <span>Our Priority.</span>
+                </h1>
+
+                <p>
+                    Experience convenient campus transportation.
+                    Explore available shuttle routes, choose your
+                    preferred seat and reserve your journey online.
+                </p>
+
+                <div class="hero-features">
+
+                    <span>✓ Easy Reservations</span>
+
+                    <span>✓ Interactive Seat Selection</span>
+
+                    <span>✓ Convenient Schedules</span>
+
+                </div>
+
+                <div class="hero-actions">
+
+                    <a href="booking.html" class="btn btn-primary">
+                        Reserve Your Seat →
+                    </a>
+
+                    <a href="routes.html" class="btn btn-light">
+                        Explore Routes
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="hero-caption">
+                TRAVEL SMART · RIDE WITH JOOUST
+            </div>
+
+        </section>
+
+
+        <!-- QUICK BOOKING SEARCH -->
+        <section class="booking-search">
+
+            <div class="search-heading">
+
+                <span class="section-label">
+                    PLAN YOUR JOURNEY
+                </span>
+
+                <h2>Find Your Shuttle</h2>
+
+                <p>
+                    Enter your journey details to explore available trips.
+                </p>
+
+            </div>
+
+            <form id="quickSearchForm" class="search-form">
+
+                <div class="form-group">
+
+                    <label for="origin">From</label>
+
+                    <select id="origin" required>
+                        <option value="">Select Origin</option>
+                        <option value="Main Campus">Main Campus</option>
+                        <option value="Bondo">Bondo</option>
+                        <option value="Kisumu">Kisumu</option>
+                        <option value="Homa Bay">Homa Bay</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="destination">To</label>
+
+                    <select id="destination" required>
+                        <option value="">Select Destination</option>
+                        <option value="Main Campus">Main Campus</option>
+                        <option value="Bondo">Bondo</option>
+                        <option value="Kisumu">Kisumu</option>
+                        <option value="Homa Bay">Homa Bay</option>
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="travelDate">Travel Date</label>
+
+                    <input type="date"
+                           id="travelDate"
+                           required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="passengers">Passengers</label>
+
+                    <select id="passengers">
+                        <option value="1">1 Passenger</option>
+                        <option value="2">2 Passengers</option>
+                        <option value="3">3 Passengers</option>
+                        <option value="4">4 Passengers</option>
+                    </select>
+
+                </div>
+
+
+                <button type="submit" class="btn btn-primary search-button">
+                    Search Shuttles →
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- SERVICE BENEFITS -->
+        <section class="benefits-section">
+
+            <div class="benefit">
+
+                <div class="benefit-icon">🛡️</div>
+
+                <div>
+                    <h3>Convenient Travel</h3>
+                    <p>Explore transport options before travelling.</p>
+                </div>
+
+            </div>
+
+
+            <div class="benefit">
+
+                <div class="benefit-icon">🕒</div>
+
+                <div>
+                    <h3>Organized Schedules</h3>
+                    <p>Check departure and arrival information.</p>
+                </div>
+
+            </div>
+
+
+            <div class="benefit">
+
+                <div class="benefit-icon">💺</div>
+
+                <div>
+                    <h3>Seat Selection</h3>
+                    <p>Select your preferred available seat.</p>
+                </div>
+
+            </div>
+
+
+            <div class="benefit">
+
+                <div class="benefit-icon">🎫</div>
+
+                <div>
+                    <h3>Booking Reference</h3>
+                    <p>Keep track of your reservations.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FEATURED ROUTES -->
+        <section class="routes-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-label">
+                        DISCOVER OUR DESTINATIONS
+                    </span>
+
+                    <h2>Popular Shuttle Routes</h2>
+
+                    <p>
+                        Explore some of the routes available in our
+                        demonstration transport network.
+                    </p>
+                </div>
+
+                <a href="routes.html" class="text-link">
+                    View All Routes →
+                </a>
+
+            </div>
+
+
+            <div class="route-grid">
+
+
+                <article class="route-card">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=900&q=85"
+                        alt="Modern passenger shuttle bus">
+
+                    <div class="route-card-content">
+
+                        <span class="route-tag">CAMPUS ROUTE</span>
+
+                        <h3>Main Campus – Bondo</h3>
+
+                        <p>
+                            Convenient transport connection
+                            between campus and Bondo.
+                        </p>
+
+                        <a href="routes.html">
+                            Explore Route →
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+                <article class="route-card">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=900&q=85"
+                        alt="Passenger coach bus">
+
+                    <div class="route-card-content">
+
+                        <span class="route-tag">REGIONAL ROUTE</span>
+
+                        <h3>Main Campus – Kisumu</h3>
+
+                        <p>
+                            Regional transportation connection
+                            to Kisumu.
+                        </p>
+
+                        <a href="routes.html">
+                            Explore Route →
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+                <article class="route-card">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1570125909517-53cb21c89ff2?auto=format&fit=crop&w=900&q=85"
+                        alt="University passenger transport bus">
+
+                    <div class="route-card-content">
+
+                        <span class="route-tag">REGIONAL ROUTE</span>
+
+                        <h3>Main Campus – Homa Bay</h3>
+
+                        <p>
+                            A sample regional connection
+                            to Homa Bay.
+                        </p>
+
+                        <a href="routes.html">
+                            Explore Route →
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+            </div>
+
+        </section>
+
+
+        <!-- CALL TO ACTION -->
+        <section class="cta-section">
+
+            <div>
+
+                <span class="section-label">
+                    YOUR NEXT JOURNEY STARTS HERE
+                </span>
+
+                <h2>Ready to Reserve Your Seat?</h2>
+
+                <p>
+                    Choose your destination, select an available seat
+                    and complete your reservation.
+                </p>
+
+            </div>
+
+            <a href="booking.html" class="btn btn-yellow">
+                Book Your Journey →
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+
+                <h2>JOOUST Campus Shuttle</h2>
+
+                <p>
+                    A convenient digital platform for exploring
+                    shuttle schedules and managing seat reservations.
+                </p>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Quick Links</h3>
+
+                <a href="index.html">Home</a>
+
+                <a href="routes.html">Routes</a>
+
+                <a href="schedule.html">Schedules</a>
+
+                <a href="booking.html">Reservations</a>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <h3>Information</h3>
+
+                <a href="about.html">About Us</a>
+
+                <a href="contact.html">Contact</a>
+
+                <a href="admin.html">Administration</a>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            <p>
+                © 2026 JOOUST Campus Shuttle Reservation System.
+                Group 9 Project.
+            </p>
+
+            <span>Travel Smart. Ride with JOOUST.</span>
+
+        </div>
+
+    </footer>
+
+
+    <script src="js/app.js"></script>
+    <script src="js/home.js"></script>
+
+</body>
+</html>
