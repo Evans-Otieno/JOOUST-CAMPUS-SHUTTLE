@@ -4,11 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="JOOUST Campus Shuttle Seat Reservation System. Explore shuttle routes, schedules and reserve your seat online.">
+    <meta name="description" content="JOOUST Campus Shuttle Reservation System. Book shuttle seats, explore routes and check campus transport schedules.">
+
+    <meta name="theme-color" content="#071a33">
 
     <title>JOOUST Campus Shuttle | Travel Smart</title>
 
-    <!-- Main stylesheet -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -16,10 +22,12 @@
 
     <!-- HEADER -->
     <header class="main-header">
+
         <div class="container header-container">
 
             <a href="index.html" class="brand">
                 <span class="brand-mark">J</span>
+
                 <span class="brand-text">
                     <strong>JOOUST</strong>
                     <small>Campus Shuttle</small>
@@ -29,32 +37,48 @@
             <button class="menu-toggle"
                     id="menu-toggle"
                     aria-label="Toggle navigation"
-                    aria-expanded="false">
+                    aria-expanded="false"
+                    aria-controls="main-navbar">
                 ☰
             </button>
 
             <nav class="navbar" id="main-navbar">
+
                 <a href="index.html" class="active">Home</a>
+
                 <a href="routes.html">Routes</a>
+
                 <a href="schedule.html">Schedules</a>
+
                 <a href="booking.html">Book a Seat</a>
+
                 <a href="reservations.html">My Reservations</a>
+
                 <a href="about.html">About</a>
+
                 <a href="contact.html">Contact</a>
-                <a href="admin.html" class="admin-link">Administration</a>
+
+                <a href="admin.html" class="admin-link">
+                    Administration
+                </a>
+
             </nav>
 
         </div>
+
     </header>
 
 
-    <!-- MAIN HERO -->
+    <!-- MAIN CONTENT -->
     <main>
 
+        <!-- HERO SECTION -->
         <section class="hero">
+
             <div class="hero-overlay"></div>
 
             <div class="container hero-container">
+
                 <div class="hero-content">
 
                     <span class="hero-label">
@@ -67,42 +91,61 @@
                     </h1>
 
                     <p>
-                        Experience convenient campus transportation.
-                        Explore available shuttle routes, choose your
+                        Experience convenient and reliable campus
+                        transportation. Discover shuttle routes,
+                        explore departure schedules, select your
                         preferred seat and reserve your journey online.
                     </p>
 
                     <div class="hero-features">
+
                         <span>✓ Easy Reservations</span>
+
                         <span>✓ Interactive Seat Selection</span>
+
                         <span>✓ Convenient Schedules</span>
+
                     </div>
 
                     <div class="hero-actions">
-                        <a href="booking.html" class="btn btn-primary">
+
+                        <a href="booking.html"
+                           class="btn btn-primary">
                             Reserve Your Seat
                         </a>
 
-                        <a href="routes.html" class="btn btn-outline">
+                        <a href="routes.html"
+                           class="btn btn-outline">
                             Explore Routes
                         </a>
+
                     </div>
 
                 </div>
+
             </div>
+
         </section>
 
 
         <!-- QUICK BOOKING -->
         <section class="quick-booking section-padding">
+
             <div class="container">
 
                 <div class="section-heading">
-                    <span class="section-label">TRAVEL SMART. RIDE WITH JOOUST</span>
+
+                    <span class="section-label">
+                        TRAVEL SMART. RIDE WITH JOOUST
+                    </span>
+
                     <h2>Plan Your Journey</h2>
+
                     <p>
-                        Enter your journey details to explore available trips.
+                        Enter your journey details to explore
+                        available shuttle trips.
                     </p>
+
                 </div>
 
                 <div class="booking-search-card">
@@ -112,48 +155,107 @@
                         <div class="form-grid">
 
                             <div class="form-group">
-                                <label for="origin">From</label>
-                                <select id="origin" name="origin" required>
-                                    <option value="">Select Origin</option>
-                                    <option value="Bondo Town">Bondo Town</option>
-                                    <option value="Kisumu CBD">Kisumu CBD</option>
-                                    <option value="Siaya Town">Siaya Town</option>
-                                    <option value="Usenge">Usenge</option>
+
+                                <label for="origin">
+                                    From
+                                </label>
+
+                                <select id="origin"
+                                        name="origin"
+                                        required>
+
+                                    <option value="">
+                                        Select Origin
+                                    </option>
+
+                                    <option value="Bondo Town">
+                                        Bondo Town
+                                    </option>
+
+                                    <option value="Kisumu CBD">
+                                        Kisumu CBD
+                                    </option>
+
+                                    <option value="Siaya Town">
+                                        Siaya Town
+                                    </option>
+
+                                    <option value="Usenge">
+                                        Usenge
+                                    </option>
+
                                     <option value="JOOUST Main Campus">
                                         JOOUST Main Campus
                                     </option>
+
                                 </select>
+
                             </div>
 
+
                             <div class="form-group">
-                                <label for="destination">To</label>
+
+                                <label for="destination">
+                                    To
+                                </label>
+
                                 <select id="destination"
                                         name="destination"
                                         required>
-                                    <option value="">Select Destination</option>
+
+                                    <option value="">
+                                        Select Destination
+                                    </option>
+
                                     <option value="JOOUST Main Campus">
                                         JOOUST Main Campus
                                     </option>
-                                    <option value="Bondo Town">Bondo Town</option>
-                                    <option value="Kisumu CBD">Kisumu CBD</option>
-                                    <option value="Siaya Town">Siaya Town</option>
-                                    <option value="Usenge">Usenge</option>
+
+                                    <option value="Bondo Town">
+                                        Bondo Town
+                                    </option>
+
+                                    <option value="Kisumu CBD">
+                                        Kisumu CBD
+                                    </option>
+
+                                    <option value="Siaya Town">
+                                        Siaya Town
+                                    </option>
+
+                                    <option value="Usenge">
+                                        Usenge
+                                    </option>
+
                                 </select>
+
                             </div>
 
+
                             <div class="form-group">
-                                <label for="travelDate">Travel Date</label>
+
+                                <label for="travelDate">
+                                    Travel Date
+                                </label>
+
                                 <input type="date"
                                        id="travelDate"
                                        name="travelDate"
                                        required>
+
                             </div>
 
+
                             <div class="form-group">
-                                <label for="passengers">Passengers</label>
+
+                                <label for="passengers">
+                                    Passengers
+                                </label>
+
                                 <select id="passengers"
                                         name="passengers"
                                         required>
+
                                     <option value="1">1 Passenger</option>
                                     <option value="2">2 Passengers</option>
                                     <option value="3">3 Passengers</option>
@@ -164,98 +266,161 @@
                                     <option value="8">8 Passengers</option>
                                     <option value="9">9 Passengers</option>
                                     <option value="10">10 Passengers</option>
+
                                 </select>
+
                             </div>
 
                         </div>
 
-                        <button type="submit" class="btn btn-primary search-btn">
+                        <button type="submit"
+                                class="btn btn-primary search-btn">
+
                             Search Shuttles →
+
                         </button>
 
                     </form>
 
                 </div>
+
             </div>
+
         </section>
 
 
-        <!-- WHY CHOOSE THE SYSTEM -->
+        <!-- SERVICES -->
         <section class="features-section section-padding">
+
             <div class="container">
 
                 <div class="section-heading">
-                    <span class="section-label">OUR SERVICES</span>
+
+                    <span class="section-label">
+                        OUR SERVICES
+                    </span>
+
                     <h2>A Better Campus Travel Experience</h2>
+
                     <p>
-                        Simple tools to make planning and managing
-                        shuttle journeys easier.
+                        Everything you need to plan, book and
+                        manage your campus shuttle journeys.
                     </p>
+
                 </div>
+
 
                 <div class="features-grid">
 
                     <article class="feature-card">
+
                         <div class="feature-icon">🚌</div>
+
                         <h3>Explore Routes</h3>
+
                         <p>
-                            View available shuttle routes and
-                            journey information.
+                            Discover available shuttle routes
+                            and journey information.
                         </p>
-                        <a href="routes.html">View Routes →</a>
+
+                        <a href="routes.html">
+                            View Routes →
+                        </a>
+
                     </article>
 
+
                     <article class="feature-card">
+
                         <div class="feature-icon">📅</div>
+
                         <h3>Check Schedules</h3>
+
                         <p>
-                            Explore departure times and available
-                            shuttle schedules.
+                            Find departure times and explore
+                            available shuttle schedules.
                         </p>
-                        <a href="schedule.html">View Schedules →</a>
+
+                        <a href="schedule.html">
+                            View Schedules →
+                        </a>
+
                     </article>
 
+
                     <article class="feature-card">
+
                         <div class="feature-icon">💺</div>
+
                         <h3>Choose Your Seat</h3>
+
                         <p>
-                            Select your preferred available seat
-                            when making a reservation.
+                            Select your preferred available
+                            seat when making a reservation.
                         </p>
-                        <a href="booking.html">Book a Seat →</a>
+
+                        <a href="booking.html">
+                            Book a Seat →
+                        </a>
+
                     </article>
 
+
                     <article class="feature-card">
+
                         <div class="feature-icon">🎫</div>
+
                         <h3>Manage Reservations</h3>
+
                         <p>
-                            Search for your booking and view
-                            its reservation details.
+                            Find your booking and view
+                            your reservation details.
                         </p>
-                        <a href="reservations.html">My Reservations →</a>
+
+                        <a href="reservations.html">
+                            My Reservations →
+                        </a>
+
                     </article>
 
                 </div>
+
             </div>
+
         </section>
 
 
         <!-- CALL TO ACTION -->
         <section class="cta-section">
+
             <div class="container cta-container">
+
                 <div>
-                    <span class="section-label">READY TO TRAVEL?</span>
-                    <h2>Reserve Your Shuttle Seat Today</h2>
+
+                    <span class="section-label">
+                        READY TO TRAVEL?
+                    </span>
+
+                    <h2>
+                        Reserve Your Shuttle Seat Today
+                    </h2>
+
                     <p>
-                        Explore the available journeys and plan
-                        your next campus trip.
+                        Explore available journeys and plan
+                        your next campus trip with JOOUST.
                     </p>
+
                 </div>
 
-                <a href="booking.html" class="btn btn-primary">
+                <a href="booking.html"
+                   class="btn btn-primary">
+
                     Book Your Seat
+
                 </a>
+
             </div>
+
         </section>
 
     </main>
@@ -263,51 +428,82 @@
 
     <!-- FOOTER -->
     <footer class="site-footer">
+
         <div class="container footer-container">
 
             <div class="footer-brand">
+
                 <h3>JOOUST Campus Shuttle</h3>
+
                 <p>
-                    A campus shuttle seat reservation system
-                    prototype developed for academic purposes.
+                    A campus shuttle reservation and
+                    transport management system developed
+                    for the JOOUST academic community.
                 </p>
+
             </div>
 
+
             <div class="footer-links">
+
                 <h4>Quick Links</h4>
+
                 <a href="routes.html">Routes</a>
+
                 <a href="schedule.html">Schedules</a>
+
                 <a href="booking.html">Book a Seat</a>
+
                 <a href="contact.html">Contact</a>
+
             </div>
 
+
             <div class="footer-links">
+
                 <h4>Account</h4>
-                <a href="reservations.html">My Reservations</a>
-                <a href="admin.html">Administration</a>
-                <a href="about.html">About the Project</a>
+
+                <a href="reservations.html">
+                    My Reservations
+                </a>
+
+                <a href="admin.html">
+                    Administration
+                </a>
+
+                <a href="about.html">
+                    About the Project
+                </a>
+
             </div>
 
         </div>
 
+
         <div class="footer-bottom">
+
             <p>
                 © <span id="current-year">2026</span>
                 JOOUST Campus Shuttle. Academic Prototype.
             </p>
+
         </div>
+
     </footer>
 
 
     <!-- JAVASCRIPT -->
     <script src="apps.js"></script>
+
     <script src="home.js"></script>
 
     <script>
-        const yearElement = document.getElementById("current-year");
+        const yearElement =
+            document.getElementById("current-year");
 
         if (yearElement) {
-            yearElement.textContent = new Date().getFullYear();
+            yearElement.textContent =
+                new Date().getFullYear();
         }
     </script>
 
