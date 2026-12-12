@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Reserve your seat using the JOOUST Campus Shuttle Reservation System.">
+    <title>Book a Seat | JOOUST Campus Shuttle</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-page="booking">
+
+    <header id="site-header"></header>
+
+    <main>
+
+        <section class="page-hero">
+            <div class="container">
+                <h1>Reserve Your Shuttle Seat</h1>
+                <p>
+                    Select your journey, choose your seat and enter
+                    your passenger details to make a reservation.
+                </p>
+            </div>
+        </section>
+
+        <section class="container section-padding">
+
+            <div class="section-heading">
+                <h2>Passenger Booking</h2>
+                <p>Complete the information below to reserve your trip.</p>
+            </div>
+
+            <form id="bookingForm" class="booking-form">
+
+                <div class="form-section">
+                    <h3>1. Journey Information</h3>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="bookingRoute">Select Route</label>
+                            <select id="bookingRoute" name="routeId" required>
+                                <option value="">Loading routes...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bookingSchedule">Select Schedule</label>
+                            <select id="bookingSchedule" name="scheduleId" required>
+                                <option value="">Select a route first</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <p id="passenger-count-note" class="notice">
+                        Select your route and schedule to continue.
+                    </p>
+                </div>
+
+                <div class="form-section">
+                    <h3>2. Choose Your Seat</h3>
+
+                    <p>
+                        Select an available seat from the shuttle layout.
+                        Occupied seats cannot be selected.
+                    </p>
+
+                    <div class="seat-legend">
+                        <span><i class="seat available"></i> Available</span>
+                        <span><i class="seat selected"></i> Selected</span>
+                        <span><i class="seat occupied"></i> Occupied</span>
+                    </div>
+
+                    <div
+                        id="seat-map"
+                        class="seat-grid"
+                        aria-label="Shuttle seat selection"
+                    >
+                        <p class="empty-state">
+                            Select a schedule to display available seats.
+                        </p>
+                    </div>
+
+                    <div class="booking-summary">
+
+                        <div>
+                            <strong>Selected seats:</strong>
+                            <span id="selectedSeats">None</span>
+                        </div>
+
+                        <div>
+                            <strong>Total fare:</strong>
+                            <span id="bookingTotal">KSh 0</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>3. Passenger Information</h3>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="passengerName">Full Name</label>
+                            <input
+                                type="text"
+                                id="passengerName"
+                                name="passengerName"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="passengerEmail">Email Address</label>
+                            <input
+                                type="email"
+                                id="passengerEmail"
+                                name="passengerEmail"
+                                placeholder="example@email.com"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="passengerPhone">Phone Number</label>
+                            <input
+                                type="tel"
+                                id="passengerPhone"
+                                name="passengerPhone"
+                                placeholder="Enter your phone number"
+                                autocomplete="tel"
+                                required
+                            >
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-section booking-confirmation">
+
+                    <h3>4. Confirm Reservation</h3>
+
+                    <p>
+                        Check your journey, passenger details and selected
+                        seats before submitting your reservation.
+                    </p>
+
+                    <button type="submit" class="btn btn-primary">
+                        Confirm Booking
+                    </button>
+
+                    <p class="notice">
+                        This is an academic prototype. It records bookings
+                        locally in the browser and does not process real payments.
+                    </p>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script src="js/app.js"></script>
+    <script src="js/booking.js"></script>
+
+</body>
+</html>
