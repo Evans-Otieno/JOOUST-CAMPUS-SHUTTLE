@@ -1,511 +1,126 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="description" content="JOOUST Campus Shuttle Reservation System. Book shuttle seats, explore routes and check campus transport schedules.">
-
-    <meta name="theme-color" content="#071a33">
-
-    <title>JOOUST Campus Shuttle | Travel Smart</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusRide Pro - Campus Shuttle Transit &amp; Reservations</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-logo"><span class="brand-badge">CR</span>Campus<span>Ride</span></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" class="active">Home</a>
+        <a href="routes.html">Routes</a>
+        <a href="schedules.html">Schedules</a>
+        <a href="seats.html">Book a Seat</a>
+        <a href="reservations.html">My Reservations</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="seats.html" class="btn btn-primary btn-sm">Reserve a Seat</a>
+        <button type="button" class="menu-toggle" id="menuToggle">&#9776;</button>
+      </div>
+    </div>
+  </header>
 
-<body data-page="home">
+  <section class="hero hero-with-depot">
+    <div class="container">
+      <div class="depot-showcase">
+        <img src="a4d08f0c.jpeg" alt="Modern campus coaches parked inside the CampusRide Pro transit depot shed" class="depot-banner-img" />
+        <div class="depot-caption-badge">Main Campus Transit Depot &bull; Modern Coach Fleet</div>
+      </div>
 
-    <!-- HEADER -->
-    <header class="main-header">
+      <h1>Smart Campus Shuttle Transit &amp; Seat Booking</h1>
+      <p>Track peak rush-hour departures, inspect live shuttle seat occupancy, reserve single or multi-seat tickets, and export dispatch records.</p>
+      <div class="hero-buttons">
+        <a href="schedules.html" class="btn btn-outline-light">View Rush-Hour Schedules</a>
+        <a href="seats.html" class="btn btn-primary">Book a Seat</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box"><strong id="statRoutes">3</strong><span>Active Routes</span></div>
+        <div class="stat-box"><strong id="statSchedules">6</strong><span>Scheduled Trips</span></div>
+        <div class="stat-box"><strong id="statOpenSeats">0</strong><span>Open Seats Today</span></div>
+        <div class="stat-box"><strong id="statPeakLoad">0%</strong><span>Peak Rush Load</span></div>
+      </div>
+    </div>
+  </section>
 
-        <div class="container header-container">
-
-            <a href="index.html" class="brand">
-                <span class="brand-mark">J</span>
-
-                <span class="brand-text">
-                    <strong>JOOUST</strong>
-                    <small>Campus Shuttle</small>
-                </span>
-            </a>
-
-            <button class="menu-toggle"
-                    id="menu-toggle"
-                    aria-label="Toggle navigation"
-                    aria-expanded="false"
-                    aria-controls="main-navbar">
-                ☰
-            </button>
-
-            <nav class="navbar" id="main-navbar">
-
-                <a href="index.html" class="active">Home</a>
-
-                <a href="routes.html">Routes</a>
-
-                <a href="schedule.html">Schedules</a>
-
-                <a href="booking.html">Book a Seat</a>
-
-                <a href="reservations.html">My Reservations</a>
-
-                <a href="about.html">About</a>
-
-                <a href="contact.html">Contact</a>
-
-                <a href="admin.html" class="admin-link">
-                    Administration
-                </a>
-
-            </nav>
-
+  <div class="container">
+    <div class="centered-box">
+      <div class="box-title">Quick Shuttle &amp; Rush-Hour Finder</div>
+      <form class="filter-grid" id="quickFindForm">
+        <div class="form-group">
+          <label for="findOrigin">Departure Location</label>
+          <select id="findOrigin" class="form-control"><option value="">All Origins</option></select>
         </div>
-
-    </header>
-
-
-    <!-- MAIN CONTENT -->
-    <main>
-
-        <!-- HERO SECTION -->
-        <section class="hero">
-
-            <div class="hero-overlay"></div>
-
-            <div class="container hero-container">
-
-                <div class="hero-content">
-
-                    <span class="hero-label">
-                        JOOUST CAMPUS TRANSPORT
-                    </span>
-
-                    <h1>
-                        Your Journey.<br>
-                        Our Priority.
-                    </h1>
-
-                    <p>
-                        Experience convenient and reliable campus
-                        transportation. Discover shuttle routes,
-                        explore departure schedules, select your
-                        preferred seat and reserve your journey online.
-                    </p>
-
-                    <div class="hero-features">
-
-                        <span>✓ Easy Reservations</span>
-
-                        <span>✓ Interactive Seat Selection</span>
-
-                        <span>✓ Convenient Schedules</span>
-
-                    </div>
-
-                    <div class="hero-actions">
-
-                        <a href="booking.html"
-                           class="btn btn-primary">
-                            Reserve Your Seat
-                        </a>
-
-                        <a href="routes.html"
-                           class="btn btn-outline">
-                            Explore Routes
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- QUICK BOOKING -->
-        <section class="quick-booking section-padding">
-
-            <div class="container">
-
-                <div class="section-heading">
-
-                    <span class="section-label">
-                        TRAVEL SMART. RIDE WITH JOOUST
-                    </span>
-
-                    <h2>Plan Your Journey</h2>
-
-                    <p>
-                        Enter your journey details to explore
-                        available shuttle trips.
-                    </p>
-
-                </div>
-
-                <div class="booking-search-card">
-
-                    <form id="quickSearchForm">
-
-                        <div class="form-grid">
-
-                            <div class="form-group">
-
-                                <label for="origin">
-                                    From
-                                </label>
-
-                                <select id="origin"
-                                        name="origin"
-                                        required>
-
-                                    <option value="">
-                                        Select Origin
-                                    </option>
-
-                                    <option value="Bondo Town">
-                                        Bondo Town
-                                    </option>
-
-                                    <option value="Kisumu CBD">
-                                        Kisumu CBD
-                                    </option>
-
-                                    <option value="Siaya Town">
-                                        Siaya Town
-                                    </option>
-
-                                    <option value="Usenge">
-                                        Usenge
-                                    </option>
-
-                                    <option value="JOOUST Main Campus">
-                                        JOOUST Main Campus
-                                    </option>
-
-                                </select>
-
-                            </div>
-
-
-                            <div class="form-group">
-
-                                <label for="destination">
-                                    To
-                                </label>
-
-                                <select id="destination"
-                                        name="destination"
-                                        required>
-
-                                    <option value="">
-                                        Select Destination
-                                    </option>
-
-                                    <option value="JOOUST Main Campus">
-                                        JOOUST Main Campus
-                                    </option>
-
-                                    <option value="Bondo Town">
-                                        Bondo Town
-                                    </option>
-
-                                    <option value="Kisumu CBD">
-                                        Kisumu CBD
-                                    </option>
-
-                                    <option value="Siaya Town">
-                                        Siaya Town
-                                    </option>
-
-                                    <option value="Usenge">
-                                        Usenge
-                                    </option>
-
-                                </select>
-
-                            </div>
-
-
-                            <div class="form-group">
-
-                                <label for="travelDate">
-                                    Travel Date
-                                </label>
-
-                                <input type="date"
-                                       id="travelDate"
-                                       name="travelDate"
-                                       required>
-
-                            </div>
-
-
-                            <div class="form-group">
-
-                                <label for="passengers">
-                                    Passengers
-                                </label>
-
-                                <select id="passengers"
-                                        name="passengers"
-                                        required>
-
-                                    <option value="1">1 Passenger</option>
-                                    <option value="2">2 Passengers</option>
-                                    <option value="3">3 Passengers</option>
-                                    <option value="4">4 Passengers</option>
-                                    <option value="5">5 Passengers</option>
-                                    <option value="6">6 Passengers</option>
-                                    <option value="7">7 Passengers</option>
-                                    <option value="8">8 Passengers</option>
-                                    <option value="9">9 Passengers</option>
-                                    <option value="10">10 Passengers</option>
-
-                                </select>
-
-                            </div>
-
-                        </div>
-
-                        <button type="submit"
-                                class="btn btn-primary search-btn">
-
-                            Search Shuttles →
-
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- SERVICES -->
-        <section class="features-section section-padding">
-
-            <div class="container">
-
-                <div class="section-heading">
-
-                    <span class="section-label">
-                        OUR SERVICES
-                    </span>
-
-                    <h2>A Better Campus Travel Experience</h2>
-
-                    <p>
-                        Everything you need to plan, book and
-                        manage your campus shuttle journeys.
-                    </p>
-
-                </div>
-
-
-                <div class="features-grid">
-
-                    <article class="feature-card">
-
-                        <div class="feature-icon">🚌</div>
-
-                        <h3>Explore Routes</h3>
-
-                        <p>
-                            Discover available shuttle routes
-                            and journey information.
-                        </p>
-
-                        <a href="routes.html">
-                            View Routes →
-                        </a>
-
-                    </article>
-
-
-                    <article class="feature-card">
-
-                        <div class="feature-icon">📅</div>
-
-                        <h3>Check Schedules</h3>
-
-                        <p>
-                            Find departure times and explore
-                            available shuttle schedules.
-                        </p>
-
-                        <a href="schedule.html">
-                            View Schedules →
-                        </a>
-
-                    </article>
-
-
-                    <article class="feature-card">
-
-                        <div class="feature-icon">💺</div>
-
-                        <h3>Choose Your Seat</h3>
-
-                        <p>
-                            Select your preferred available
-                            seat when making a reservation.
-                        </p>
-
-                        <a href="booking.html">
-                            Book a Seat →
-                        </a>
-
-                    </article>
-
-
-                    <article class="feature-card">
-
-                        <div class="feature-icon">🎫</div>
-
-                        <h3>Manage Reservations</h3>
-
-                        <p>
-                            Find your booking and view
-                            your reservation details.
-                        </p>
-
-                        <a href="reservations.html">
-                            My Reservations →
-                        </a>
-
-                    </article>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- CALL TO ACTION -->
-        <section class="cta-section">
-
-            <div class="container cta-container">
-
-                <div>
-
-                    <span class="section-label">
-                        READY TO TRAVEL?
-                    </span>
-
-                    <h2>
-                        Reserve Your Shuttle Seat Today
-                    </h2>
-
-                    <p>
-                        Explore available journeys and plan
-                        your next campus trip with JOOUST.
-                    </p>
-
-                </div>
-
-                <a href="booking.html"
-                   class="btn btn-primary">
-
-                    Book Your Seat
-
-                </a>
-
-            </div>
-
-        </section>
-
-    </main>
-
-
-    <!-- FOOTER -->
-    <footer class="site-footer">
-
-        <div class="container footer-container">
-
-            <div class="footer-brand">
-
-                <h3>JOOUST Campus Shuttle</h3>
-
-                <p>
-                    A campus shuttle reservation and
-                    transport management system developed
-                    for the JOOUST academic community.
-                </p>
-
-            </div>
-
-
-            <div class="footer-links">
-
-                <h4>Quick Links</h4>
-
-                <a href="routes.html">Routes</a>
-
-                <a href="schedule.html">Schedules</a>
-
-                <a href="booking.html">Book a Seat</a>
-
-                <a href="contact.html">Contact</a>
-
-            </div>
-
-
-            <div class="footer-links">
-
-                <h4>Account</h4>
-
-                <a href="reservations.html">
-                    My Reservations
-                </a>
-
-                <a href="admin.html">
-                    Administration
-                </a>
-
-                <a href="about.html">
-                    About the Project
-                </a>
-
-            </div>
-
+        <div class="form-group">
+          <label for="findDest">Destination</label>
+          <select id="findDest" class="form-control"><option value="">All Destinations</option></select>
         </div>
-
-
-        <div class="footer-bottom">
-
-            <p>
-                © <span id="current-year">2026</span>
-                JOOUST Campus Shuttle. Academic Prototype.
-            </p>
-
+        <div class="form-group">
+          <label for="findPeriod">Rush Hour Period</label>
+          <select id="findPeriod" class="form-control">
+            <option value="">All Periods</option>
+            <option value="Morning Rush">Morning Rush</option>
+            <option value="Mid-Day">Mid-Day</option>
+            <option value="Evening Rush">Evening Rush</option>
+            <option value="Off-Peak">Off-Peak</option>
+          </select>
         </div>
+        <div class="form-group">
+          <label for="findDate">Travel Date</label>
+          <input type="date" id="findDate" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-navy">Find Shuttles</button>
+      </form>
+    </div>
+  </div>
 
-    </footer>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Routes &amp; Live Occupancy</h2>
+        <p>Live seat load calculated from shuttle capacity, JSON bookings, and active reservations.</p>
+      </div>
+      <div class="cards-grid" id="previewGrid"></div>
+    </div>
+  </section>
 
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Why CampusRide Pro</h2>
+        <p>Engineered for peak morning/evening rushes, multi-seat student groups, and instant dispatch tracking.</p>
+      </div>
+      <div class="cards-grid">
+        <div class="feature-card"><div class="feature-badge">1</div><h3>Rush-Hour Intelligence</h3><p>Filter trips by Morning Rush, Mid-Day, Evening Rush, or Off-Peak windows.</p></div>
+        <div class="feature-card"><div class="feature-badge">2</div><h3>Multi-Seat Selection</h3><p>Pick up to 4 available seats at once with live occupancy and fare calculation.</p></div>
+        <div class="feature-card"><div class="feature-badge">3</div><h3>Zero Double-Booking</h3><p>Reserved seats stay locked in red until a reservation is cancelled in My Reservations.</p></div>
+        <div class="feature-card"><div class="feature-badge">4</div><h3>Boarding Pass &amp; CSV Export</h3><p>Copy references, print boarding passes, mark boarding status, or export CSV logs.</p></div>
+      </div>
+    </div>
+  </section>
 
-    <!-- JAVASCRIPT -->
-    <script src="apps.js"></script>
+  <footer class="footer">
+    <div class="container">
+      <strong>CampusRide Pro</strong> - Campus Shuttle Transit System (ICB 3215 Group 9)
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="routes.html">Routes</a>
+        <a href="schedules.html">Schedules</a>
+        <a href="seats.html">Book a Seat</a>
+        <a href="reservations.html">My Reservations</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-bottom">dispatch@campusride.ac.ke | +254 703 268 941</div>
+    </div>
+  </footer>
 
-    <script src="home.js"></script>
-
-    <script>
-        const yearElement =
-            document.getElementById("current-year");
-
-        if (yearElement) {
-            yearElement.textContent =
-                new Date().getFullYear();
-        }
-    </script>
-
+  <script src="app.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>
